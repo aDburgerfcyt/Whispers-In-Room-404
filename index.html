@@ -1,0 +1,3465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Whispers in Room 404 — 3D Mystery &amp; Endless Survival</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #050508;
+      background-image: radial-gradient(circle at 50% 35%, #16110d 0%, #070608 65%, #020204 100%);
+      color: #e7e5e4;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .font-serif-horror {
+      font-family: 'Cinzel', serif;
+    }
+
+    .font-typewriter {
+      font-family: 'Courier Prime', monospace;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: radial-gradient(circle at 50% 40%, #14100c 0%, #050507 100%);
+    }
+
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      opacity: 0.032;
+      background-image: radial-gradient(rgba(255,255,255,0.28) 1px, transparent 0);
+      background-size: 3px 3px;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 18;
+      background: radial-gradient(circle at center, transparent 48%, rgba(0, 0, 0, 0.88) 100%);
+      transition: background 0.35s ease;
+    }
+
+    .vignette-panic {
+      background: radial-gradient(circle at center, rgba(135, 15, 25, 0.2) 26%, rgba(35, 0, 5, 0.95) 100%) !important;
+      animation: panicPulse 1.3s infinite ease-in-out;
+    }
+
+    @keyframes panicPulse {
+      0%, 100% { opacity: 0.85; }
+      50% { opacity: 1; }
+    }
+
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-9px, 6px); }
+      40% { transform: translate(8px, -7px); }
+      60% { transform: translate(-7px, -4px); }
+      80% { transform: translate(6px, 5px); }
+    }
+
+    .shake-screen {
+      animation: screenShake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    .evidence-paper {
+      background: linear-gradient(135deg, #e7decb 0%, #d4c6a8 55%, #c4b492 100%);
+      color: #1c1917;
+      border: 1px solid #786648;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.94), inset 0 0 40px rgba(80, 58, 30, 0.3);
+    }
+
+    #crosshair {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 11px;
+      height: 11px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 25;
+      transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    #crosshair.interactable {
+      transform: translate(-50%, -50%) scale(1.75);
+      border-color: #fbbf24;
+      background-color: rgba(251, 191, 36, 0.45);
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(0,0,0,0.15); }
+    ::-webkit-scrollbar-thumb { background: rgba(120,102,72,0.65); border-radius: 999px; }
+  </style>
+</head>
+<body class="bg-[#050508] text-stone-200">
+
+  <!-- 3D WebGL Viewport -->
+  <div id="canvas-container"></div>
+
+  <!-- Atmospheric Overlays -->
+  <div class="film-grain"></div>
+  <div id="vignette" class="vignette"></div>
+
+  <!-- Center Crosshair -->
+  <div id="crosshair" class="hidden rounded-full border-2 border-amber-200/80 bg-amber-300/20 shadow-[0_0_8px_rgba(251,191,36,0.55)]"></div>
+
+  <!-- TITLE SCREEN -->
+  <div id="title-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-b from-black/92 via-stone-950/92 to-neutral-950/95 p-4 sm:p-6 text-center backdrop-blur-sm overflow-y-auto">
+    <div class="max-w-3xl w-full space-y-5 my-auto">
+      <div class="inline-block px-3.5 py-1 rounded-full border border-amber-500/40 bg-amber-950/40 text-amber-300 text-xs tracking-widest uppercase font-typewriter">
+        3D First-Person Psychological Horror &amp; Endless Mystery Survival
+      </div>
+      <h1 class="font-serif-horror text-4xl sm:text-6xl font-black tracking-wider text-stone-100 drop-shadow-[0_4px_24px_rgba(220,38,38,0.5)]">
+        WHISPERS IN ROOM 404
+      </h1>
+      <p class="text-stone-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+        All 412 residents of Oakhaven vanished at 11:58 PM. Explore the grand 3D Observatory Suite and step out into the <strong class="text-amber-300">4th-Floor Corridor</strong> to knock on neighboring doors (<strong class="text-amber-200">401–406</strong>) for Investigation Funds (<strong class="text-emerald-400">$</strong>) or face mimics. Recover <strong class="text-amber-300">20 hidden physical artifacts</strong>, arrange them on your <strong class="text-amber-200">Investigator's Desk</strong>, and survive <strong class="text-red-400">endless escalating nights</strong>.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left text-xs pt-1">
+        <div class="p-3.5 rounded-xl bg-stone-900/90 border border-stone-800 space-y-1">
+          <div class="text-amber-400 font-bold">☀️ DAY: Closets &amp; 20 Artifacts</div>
+          <p class="text-stone-400 leading-relaxed">
+            Walk (<strong class="text-stone-200">WASD + Mouse / Drag</strong>) &amp; press <strong class="text-amber-300">[E]</strong> to open wardrobes, linen closets, safes, tilted paintings &amp; place all 20 items onto your desk.
+          </p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-stone-900/90 border border-stone-800 space-y-1">
+          <div class="text-emerald-400 font-bold">🚪 CORRIDOR: Knock on Doors</div>
+          <p class="text-stone-400 leading-relaxed">
+            Open the double oak doors into the hall and knock on <strong class="text-stone-200">Rooms 401–406</strong>. Survivors slip you <strong class="text-emerald-300">$ Funds</strong> &amp; clues—but mimics bite!
+          </p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-stone-900/90 border border-stone-800 space-y-1">
+          <div class="text-red-400 font-bold">🌙 ENDLESS NIGHTS: 12–6 AM</div>
+          <p class="text-stone-400 leading-relaxed">
+            Survive as many nights as you can! Use your <strong class="text-stone-200">Flashlight (F / Hold Click)</strong>, brace entry doors, pulse the radio, or hide under the canopy bed.
+          </p>
+        </div>
+      </div>
+
+      <div id="engine-status" class="text-xs font-typewriter text-amber-400/90">
+        Initializing 3D Observatory Engine...
+      </div>
+
+      <div class="pt-1 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="btn-start" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-95 text-stone-950 font-bold tracking-wider uppercase transition shadow-[0_0_25px_rgba(217,119,6,0.5)] cursor-pointer">
+          Enter Room 404
+        </button>
+        <button id="btn-title-audio" class="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-700 text-stone-300 text-sm font-medium transition cursor-pointer">
+          🔊 Audio: On
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IN-GAME HUD -->
+  <div id="hud-layer" class="hidden fixed inset-0 z-30 pointer-events-none flex flex-col justify-between p-2.5 sm:p-4">
+
+    <!-- Top Status Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pointer-events-auto">
+      <div class="flex flex-wrap items-center gap-2 bg-stone-950/90 border border-stone-800 px-3 py-2 rounded-xl backdrop-blur-md">
+        <span id="hud-phase" class="px-2.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 font-serif-horror font-bold text-xs sm:text-sm">
+          DAY 1
+        </span>
+        <span id="hud-clock" class="font-typewriter text-xs sm:text-sm font-bold text-stone-100">
+          AP: 8 / 8
+        </span>
+        <span class="text-stone-600">|</span>
+        <span class="font-typewriter text-xs text-stone-400">
+          Survived: <strong id="hud-survived" class="text-amber-300">0</strong>
+        </span>
+        <span class="text-stone-600">|</span>
+        <span class="font-typewriter text-xs text-emerald-400 font-bold" title="Investigation Funds earned from neighbor doors & desk supplies">
+          💵 $<span id="hud-funds">40</span>
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3 bg-stone-950/90 border border-stone-800 px-3 py-2 rounded-xl backdrop-blur-md">
+        <div class="flex items-center gap-1.5" title="Flashlight Battery (Recharges near Desk Lamp)">
+          <span class="text-xs">🔦</span>
+          <div class="w-12 sm:w-16 h-2 bg-stone-800 rounded-full overflow-hidden border border-stone-700">
+            <div id="hud-battery-bar" class="h-full bg-amber-400 transition-all duration-150" style="width: 100%;"></div>
+          </div>
+          <span id="hud-battery-text" class="font-typewriter text-xs text-stone-300 w-8">100%</span>
+        </div>
+
+        <div class="flex items-center gap-1.5" title="Composure / Sanity">
+          <span class="text-xs">🧠</span>
+          <div class="w-12 sm:w-16 h-2 bg-stone-800 rounded-full overflow-hidden border border-stone-700">
+            <div id="hud-sanity-bar" class="h-full bg-sky-400 transition-all duration-150" style="width: 100%;"></div>
+          </div>
+          <span id="hud-sanity-text" class="font-typewriter text-xs text-stone-300 w-8">100%</span>
+        </div>
+
+        <button id="btn-open-board" class="px-2.5 py-1 rounded-lg bg-amber-600/25 hover:bg-amber-600/45 border border-amber-500/50 text-amber-200 font-typewriter text-xs font-bold transition cursor-pointer">
+          🗂️ Desk (<span id="hud-artifact-count">0</span>/20)
+        </button>
+
+        <button id="btn-open-shop" class="px-2.5 py-1 rounded-lg bg-emerald-700/30 hover:bg-emerald-700/50 border border-emerald-500/45 text-emerald-200 font-typewriter text-xs font-bold transition cursor-pointer">
+           pneumatic 📦 Chute
+        </button>
+
+        <button id="btn-hud-mute" class="px-2 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 border border-stone-700 text-xs cursor-pointer">
+          🔊
+        </button>
+      </div>
+    </div>
+
+    <!-- Center-Top Alert Banner / End Day / True Ending Trigger -->
+    <div class="flex flex-col items-center gap-2">
+      <div id="alert-banner" class="hidden px-4 py-2 rounded-xl bg-red-950/95 border border-red-500/70 text-red-200 font-typewriter text-xs sm:text-sm shadow-lg backdrop-blur-md text-center">
+        ⚠️ Something is moving in the dark...
+      </div>
+
+      <button id="btn-end-day" class="hidden pointer-events-auto px-5 py-2 rounded-xl bg-red-900/90 hover:bg-red-800 border border-red-500/60 text-red-100 font-serif-horror font-bold text-xs sm:text-sm tracking-wider shadow-[0_0_20px_rgba(185,28,28,0.5)] transition cursor-pointer">
+        🌙 Lights Out — Begin Night <span id="hud-next-night">1</span>
+      </button>
+
+      <button id="btn-activate-anchor" class="hidden pointer-events-auto px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-serif-horror font-black text-xs sm:text-sm tracking-wider shadow-[0_0_28px_rgba(245,158,11,0.85)] animate-pulse transition cursor-pointer">
+        ✨ ACTIVATE HARMONIC ANCHOR (RESTORE ALL 412 CITIZENS)
+      </button>
+    </div>
+
+    <!-- Center Interaction Prompt & Toast -->
+    <div class="flex flex-col items-center gap-2 mb-14 sm:mb-16">
+      <div id="interact-prompt" class="hidden px-4 py-2 rounded-xl bg-stone-950/95 border border-amber-500/60 text-amber-200 font-typewriter text-xs sm:text-sm shadow-xl backdrop-blur-md">
+        [E] — Open / Inspect
+      </div>
+
+      <div id="toast-box" class="hidden max-w-xl w-full px-4 py-3 rounded-xl bg-stone-950/95 border border-stone-700 text-stone-200 text-xs sm:text-sm text-center shadow-2xl backdrop-blur-md">
+        Toast message
+      </div>
+    </div>
+
+    <!-- Bottom Controls Help & Quick Action Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs font-typewriter text-stone-400 bg-stone-950/85 border border-stone-800/90 px-3.5 py-2 rounded-xl backdrop-blur-md pointer-events-auto">
+      <div>
+        <span class="text-stone-200 font-bold">WASD:</span> Walk &nbsp;|&nbsp;
+        <span class="text-stone-200 font-bold">Mouse / Drag:</span> Look &nbsp;|&nbsp;
+        <span class="text-stone-200 font-bold">E:</span> Open / Knock / Take &nbsp;|&nbsp;
+        <span class="text-stone-200 font-bold">F / Hold Click:</span> Flashlight &nbsp;|&nbsp;
+        <span class="text-stone-200 font-bold">J:</span> Desk Files
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="btn-quick-flashlight" class="px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 border border-stone-700 text-amber-300 cursor-pointer">
+          🔦 Light (F)
+        </button>
+        <button id="btn-quick-interact" class="px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 border border-stone-700 text-stone-200 cursor-pointer">
+          ✋ Use / Knock (E)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIDING UNDER CANOPY BED OVERLAY -->
+  <div id="hiding-overlay" class="hidden fixed inset-0 z-40 bg-black/95 flex flex-col items-center justify-center p-6 text-center">
+    <div class="max-w-md w-full space-y-5">
+      <div class="text-xs uppercase tracking-widest text-stone-500 font-typewriter">Concealed Beneath the Four-Poster Canopy Bed</div>
+      <h2 class="font-serif-horror text-2xl sm:text-3xl text-stone-200">HOLD YOUR BREATH</h2>
+      <p class="text-sm text-stone-400 font-typewriter">
+        Hold [SPACE] or [SHIFT] (or press the button below) to steady your breathing while the entity searches the suite...
+      </p>
+      <div class="w-full h-4 bg-stone-900 rounded-full overflow-hidden border border-stone-700 p-0.5">
+        <div id="breath-bar" class="h-full bg-sky-400 rounded-full transition-all duration-100" style="width: 15%;"></div>
+      </div>
+      <div class="flex justify-center gap-3">
+        <button id="btn-hold-breath" class="px-5 py-2.5 rounded-xl bg-sky-900/70 hover:bg-sky-800 border border-sky-500/50 text-sky-100 text-sm font-semibold cursor-pointer">
+          🫁 Steady Breath (Hold)
+        </button>
+        <button id="btn-leave-bed" class="px-5 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 text-sm font-medium cursor-pointer">
+          Crawl Out
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEIGHBOR DOOR KNOCK ENCOUNTER MODAL -->
+  <div id="knock-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-lg w-full rounded-2xl bg-stone-950 border border-stone-700 p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-stone-800 pb-3">
+        <div>
+          <div id="knock-room-tag" class="text-xs font-typewriter uppercase tracking-widest text-amber-400">4TH FLOOR CORRIDOR</div>
+          <h3 id="knock-title" class="font-serif-horror text-2xl font-bold text-stone-100">ROOM 401</h3>
+        </div>
+        <button id="btn-close-knock" class="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 text-stone-300 font-bold cursor-pointer">✕</button>
+      </div>
+      <p id="knock-desc" class="text-sm text-stone-300 leading-relaxed font-typewriter">
+        You rap three times on the heavy mahogany door...
+      </p>
+      <div id="knock-reward-box" class="hidden p-3.5 rounded-xl bg-emerald-950/50 border border-emerald-500/40 text-emerald-200 text-xs font-typewriter">
+        Reward details
+      </div>
+      <div class="flex justify-end pt-2">
+        <button id="btn-step-back-door" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-xs uppercase tracking-wider cursor-pointer">
+          Step Back Into Hallway
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BRASS PNEUMATIC SUPPLY CHUTE MODAL -->
+  <div id="shop-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-xl w-full rounded-2xl bg-stone-950 border border-amber-600/40 p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-stone-800 pb-3">
+        <div>
+          <div class="text-xs font-typewriter uppercase tracking-widest text-emerald-400">INVESTIGATION FUNDS: $<span id="shop-funds-display">40</span></div>
+          <h3 class="font-serif-horror text-xl sm:text-2xl font-bold text-amber-200">BRASS PNEUMATIC SUPPLY CHUTE</h3>
+        </div>
+        <button id="btn-close-shop" class="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 text-stone-300 font-bold cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-stone-400 font-typewriter">
+        Spend money earned from friendly corridor neighbors &amp; hidden stashes to unlock restricted safes and upgrade your survival gear.
+      </p>
+      <div id="shop-items-list" class="space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- INVESTIGATOR'S DESK & CASE FILES MODAL (20 ARTIFACTS) -->
+  <div id="desk-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="evidence-paper w-full max-w-6xl max-h-[92vh] rounded-2xl overflow-hidden flex flex-col">
+      <!-- Header -->
+      <div class="px-5 py-3.5 border-b border-stone-800/25 flex items-center justify-between bg-black/5">
+        <div>
+          <h2 class="font-serif-horror text-lg sm:text-2xl font-black text-stone-900">INVESTIGATOR'S DESK — THE VANISHING OF OAKHAVEN (412 MISSING)</h2>
+          <p class="font-typewriter text-xs text-stone-700">Arrange all 20 discovered artifacts onto your 3D desk blotter, study their clues, and solve where all 412 people went.</p>
+        </div>
+        <button id="btn-close-desk" class="w-9 h-9 rounded-full bg-stone-900/15 hover:bg-stone-900/25 flex items-center justify-center font-bold text-stone-900 cursor-pointer">✕</button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-5 flex-1">
+        <!-- 20 Physical Desk Artifact Slots -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <h3 class="font-typewriter text-xs font-bold uppercase tracking-wider text-stone-800">
+              20 Physical Artifacts Arranged on Desk (<span id="modal-placed-count">0</span> / 20 Placed)
+            </h3>
+            <button id="btn-place-all" class="px-3.5 py-1.5 rounded-lg bg-amber-800 hover:bg-amber-700 text-amber-100 font-typewriter text-xs font-bold cursor-pointer">
+              Place All Found Items onto 3D Desk
+            </button>
+          </div>
+          <div id="desk-slots-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+        </div>
+
+        <!-- Mystery Deduction Board -->
+        <div class="p-4 rounded-xl bg-stone-900/10 border border-stone-800/30 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-serif-horror font-bold text-base text-stone-900">FINAL DEDUCTION: WHERE DID ALL 412 PEOPLE GO?</h3>
+            <span id="deduction-badge" class="font-typewriter text-xs font-bold px-2.5 py-0.5 rounded bg-stone-800 text-amber-200">UNSOLVED</span>
+          </div>
+          <p class="text-xs text-stone-800">
+            Place at least <strong>14 of the 20 artifacts</strong> onto your Investigator's Desk (or all 20 for complete mastery) and verify your conclusion below:
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label class="block font-bold mb-1 text-stone-900">1. Where are Oakhaven's 412 citizens?</label>
+              <select id="q-where" class="w-full p-2 rounded-lg bg-[#ebe2cd] border border-stone-600 text-stone-900 font-typewriter">
+                <option value="">-- Choose Deduction --</option>
+                <option value="evacuated">They fled on the midnight train before a storm</option>
+                <option value="phased">Shifted out of phase at 404.8 Hz into the Mirror Static</option>
+                <option value="underground">Hidden inside sealed mining tunnels beneath town</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1 text-stone-900">2. What caused the mass phase shift?</label>
+              <select id="q-cause" class="w-full p-2 rounded-lg bg-[#ebe2cd] border border-stone-600 text-stone-900 font-typewriter">
+                <option value="">-- Choose Deduction --</option>
+                <option value="bell">The Observatory's Harmonic Bell struck an inaudible 404.8 Hz chord</option>
+                <option value="gas">An industrial gas leak from the apothecary</option>
+                <option value="eclipse">A lunar alignment that erased their shadows</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1 text-stone-900">3. How do you bring all 412 people back?</label>
+              <select id="q-solution" class="w-full p-2 rounded-lg bg-[#ebe2cd] border border-stone-600 text-stone-900 font-typewriter">
+                <option value="">-- Choose Deduction --</option>
+                <option value="burn">Burn the Town Census Ledger in the hearth</option>
+                <option value="anchor">Power the Desk Harmonic Anchor with the Resonator Coil</option>
+                <option value="smash">Shatter the bay windows with the brass telescope</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <span id="deduction-msg" class="text-xs font-typewriter font-bold text-red-900"></span>
+            <button id="btn-verify-theory" class="px-4 py-2 rounded-lg bg-stone-900 hover:bg-stone-800 text-amber-200 font-typewriter text-xs font-bold uppercase tracking-wider cursor-pointer">
+              Verify Deduction
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JUMPSCARE OVERLAY -->
+  <div id="jumpscare-overlay" class="hidden fixed inset-0 z-50 bg-black flex items-center justify-center pointer-events-none">
+    <svg viewBox="0 0 400 400" class="w-full h-full max-w-lg animate-ping">
+      <circle cx="200" cy="200" r="145" fill="#09090b" />
+      <ellipse cx="145" cy="165" rx="24" ry="38" fill="#fef2f2" />
+      <ellipse cx="255" cy="165" rx="24" ry="38" fill="#fef2f2" />
+      <circle cx="145" cy="165" r="8" fill="#dc2626" />
+      <circle cx="255" cy="165" r="8" fill="#dc2626" />
+      <ellipse cx="200" cy="285" rx="54" ry="84" fill="#450a0a" stroke="#ef4444" stroke-width="4" />
+    </svg>
+  </div>
+
+  <!-- ENDING SCREEN -->
+  <div id="ending-screen" class="hidden fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-6 text-center">
+    <div class="max-w-xl w-full space-y-5 bg-stone-950 border border-stone-800 p-8 rounded-2xl shadow-2xl">
+      <div id="ending-badge" class="inline-block px-3 py-1 rounded-full text-xs font-typewriter uppercase tracking-widest bg-amber-500/20 text-amber-300 border border-amber-500/40">
+        ENDING
+      </div>
+      <h2 id="ending-title" class="font-serif-horror text-3xl sm:text-4xl font-black text-stone-100">
+        OAKHAVEN RESTORED
+      </h2>
+      <p id="ending-desc" class="text-stone-400 text-sm sm:text-base leading-relaxed">
+        Narrative summary.
+      </p>
+      <div id="ending-stats" class="text-xs font-typewriter text-amber-300/90">
+        Nights Survived: 0 | Artifacts Placed: 0/20 | Funds: $0
+      </div>
+      <div class="pt-3">
+        <button id="btn-restart" class="px-8 py-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold uppercase tracking-wider transition cursor-pointer">
+          Play Again
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulletproof Three.js Loader with Primary + Secondary CDN Fallback -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    (function bootstrapGame() {
+      const statusEl = document.getElementById('engine-status');
+
+      function loadScript(src) {
+        return new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.onload = resolve;
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      }
+
+      async function ensureThreeAndStart() {
+        if (typeof window.THREE === 'undefined') {
+          statusEl.textContent = 'Loading secondary 3D engine mirror...';
+          try {
+            await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js');
+          } catch (e) {
+            try {
+              await loadScript('https://unpkg.com/three@0.128.0/build/three.min.js');
+            } catch (err) {
+              statusEl.textContent = '3D engine offline — check network connection and refresh.';
+              return;
+            }
+          }
+        }
+        statusEl.textContent = '✓ 3D Observatory Suite & 4th-Floor Corridor Ready';
+        statusEl.className = 'text-xs font-typewriter text-emerald-400';
+        initWhispers3D();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', ensureThreeAndStart);
+      } else {
+        ensureThreeAndStart();
+      }
+    })();
+
+    function initWhispers3D() {
+      try {
+        // =====================================================================
+        // 1. PROCEDURAL PBR-STYLE CANVAS TEXTURES
+        // =====================================================================
+        function createWoodTexture(baseHex, grainHex, repeatX = 2, repeatY = 2) {
+          const c = document.createElement('canvas');
+          c.width = 512;
+          c.height = 512;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = baseHex;
+          ctx.fillRect(0, 0, 512, 512);
+
+          for (let i = 0; i < 380; i++) {
+            ctx.strokeStyle = grainHex;
+            ctx.globalAlpha = 0.08 + Math.random() * 0.14;
+            ctx.lineWidth = 1 + Math.random() * 2.4;
+            ctx.beginPath();
+            const y = Math.random() * 512;
+            ctx.moveTo(0, y);
+            ctx.bezierCurveTo(170, y + (Math.random() - 0.5) * 14, 340, y + (Math.random() - 0.5) * 14, 512, y);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 0.28;
+          ctx.fillStyle = '#090503';
+          for (let p = 0; p < 512; p += 64) {
+            ctx.fillRect(0, p, 512, 2);
+          }
+
+          const tex = new THREE.CanvasTexture(c);
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(repeatX, repeatY);
+          return tex;
+        }
+
+        function createWallTexture() {
+          const c = document.createElement('canvas');
+          c.width = 512;
+          c.height = 512;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#1c2129';
+          ctx.fillRect(0, 0, 512, 340);
+
+          ctx.strokeStyle = '#2b3340';
+          ctx.lineWidth = 1.5;
+          for (let x = 32; x < 512; x += 64) {
+            for (let y = 32; y < 320; y += 64) {
+              ctx.beginPath();
+              ctx.moveTo(x, y - 16);
+              ctx.lineTo(x + 12, y);
+              ctx.lineTo(x, y + 16);
+              ctx.lineTo(x - 12, y);
+              ctx.closePath();
+              ctx.stroke();
+            }
+          }
+
+          ctx.fillStyle = '#3b2314';
+          ctx.fillRect(0, 336, 512, 14);
+
+          ctx.fillStyle = '#26160d';
+          ctx.fillRect(0, 350, 512, 162);
+          ctx.strokeStyle = '#472a19';
+          ctx.lineWidth = 4;
+          for (let px = 20; px < 480; px += 120) {
+            ctx.strokeRect(px, 368, 96, 124);
+          }
+
+          const tex = new THREE.CanvasTexture(c);
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.ClampToEdgeWrapping;
+          tex.repeat.set(4, 1);
+          return tex;
+        }
+
+        function createPersianRugTexture() {
+          const c = document.createElement('canvas');
+          c.width = 512;
+          c.height = 512;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#4a1118';
+          ctx.fillRect(0, 0, 512, 512);
+
+          ctx.strokeStyle = '#b45309';
+          ctx.lineWidth = 14;
+          ctx.strokeRect(18, 18, 476, 476);
+
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 10;
+          ctx.strokeRect(38, 38, 436, 436);
+
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(52, 52, 408, 408);
+
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath();
+          ctx.ellipse(256, 256, 110, 75, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 5;
+          ctx.stroke();
+
+          for (let i = 0; i < 3000; i++) {
+            ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.06)';
+            ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+          }
+          return new THREE.CanvasTexture(c);
+        }
+
+        function createBrickTexture() {
+          const c = document.createElement('canvas');
+          c.width = 256;
+          c.height = 256;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#1c1917';
+          ctx.fillRect(0, 0, 256, 256);
+
+          const rows = 8, cols = 4;
+          const bh = 256 / rows, bw = 256 / cols;
+          for (let r = 0; r < rows; r++) {
+            const offset = (r % 2) * (bw / 2);
+            for (let col = -1; col <= cols; col++) {
+              ctx.fillStyle = r % 2 === 0 ? '#44221b' : '#381b15';
+              ctx.fillRect(col * bw + offset + 2, r * bh + 2, bw - 4, bh - 4);
+            }
+          }
+          const tex = new THREE.CanvasTexture(c);
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(2, 2);
+          return tex;
+        }
+
+        function createClockDialTexture() {
+          const c = document.createElement('canvas');
+          c.width = 256;
+          c.height = 256;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#efe6d5';
+          ctx.beginPath();
+          ctx.arc(128, 128, 120, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#292524';
+          ctx.lineWidth = 8;
+          ctx.stroke();
+
+          ctx.fillStyle = '#1c1917';
+          ctx.font = 'bold 18px serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const numerals = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+          numerals.forEach((num, idx) => {
+            const ang = (idx / 12) * Math.PI * 2 - Math.PI / 2;
+            ctx.fillText(num, 128 + Math.cos(ang) * 92, 128 + Math.sin(ang) * 92);
+          });
+
+          ctx.strokeStyle = '#1c1917';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(128, 128);
+          ctx.lineTo(128 - 18, 128 - 55);
+          ctx.stroke();
+
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(128, 128);
+          ctx.lineTo(128 - 14, 128 - 82);
+          ctx.stroke();
+
+          return new THREE.CanvasTexture(c);
+        }
+
+        function createRoomPlaqueTexture(roomNumber) {
+          const c = document.createElement('canvas');
+          c.width = 256;
+          c.height = 128;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#291c0e';
+          ctx.fillRect(0, 0, 256, 128);
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 10;
+          ctx.strokeRect(8, 8, 240, 112);
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = 'bold 54px serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(roomNumber, 128, 66);
+          return new THREE.CanvasTexture(c);
+        }
+
+        // =====================================================================
+        // 2. PROCEDURAL WEB AUDIO ENGINE
+        // =====================================================================
+        class SoundEngine {
+          constructor() {
+            this.ctx = null;
+            this.muted = false;
+            this.droneOsc = null;
+            this.droneGain = null;
+          }
+
+          init() {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(() => {});
+            }
+          }
+
+          toggleMute() {
+            this.muted = !this.muted;
+            if (this.droneGain && this.ctx) {
+              this.droneGain.gain.setTargetAtTime(this.muted ? 0 : 0.035, this.ctx.currentTime, 0.2);
+            }
+            return this.muted;
+          }
+
+          startAmbience(isNight) {
+            this.init();
+            if (!this.ctx) return;
+            this.stopAmbience();
+            const now = this.ctx.currentTime;
+            const osc1 = this.ctx.createOscillator();
+            const osc2 = this.ctx.createOscillator();
+            const filter = this.ctx.createBiquadFilter();
+            const gain = this.ctx.createGain();
+
+            osc1.type = 'sawtooth';
+            osc1.frequency.setValueAtTime(isNight ? 42 : 55, now);
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(isNight ? 31 : 38, now);
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(isNight ? 120 : 175, now);
+
+            gain.gain.setValueAtTime(0.001, now);
+            if (!this.muted) {
+              gain.gain.linearRampToValueAtTime(isNight ? 0.06 : 0.022, now + 1.2);
+            }
+
+            osc1.connect(filter);
+            osc2.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc1.start();
+            osc2.start();
+            this.droneOsc = [osc1, osc2];
+            this.droneGain = gain;
+          }
+
+          stopAmbience() {
+            if (this.droneOsc) {
+              this.droneOsc.forEach(o => { try { o.stop(); o.disconnect(); } catch (e) {} });
+              this.droneOsc = null;
+            }
+          }
+
+          playClick(pitch = 520) {
+            if (this.muted) return;
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(pitch, now);
+            osc.frequency.exponentialRampToValueAtTime(140, now + 0.06);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.07);
+          }
+
+          playCoin() {
+            this.playClick(880);
+            setTimeout(() => this.playClick(1180), 75);
+          }
+
+          playDoorHinge(opening = true) {
+            if (this.muted) return;
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(opening ? 190 : 250, now);
+            osc.frequency.linearRampToValueAtTime(opening ? 275 : 155, now + 0.34);
+            gain.gain.setValueAtTime(0.07, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.38);
+          }
+
+          playFootstep() {
+            if (this.muted) return;
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(92 + Math.random() * 20, now);
+            osc.frequency.exponentialRampToValueAtTime(34, now + 0.085);
+            gain.gain.setValueAtTime(0.07, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.095);
+          }
+
+          playKnock() {
+            if (this.muted) return;
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            [0, 0.2, 0.44].forEach(delay => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(108, now + delay);
+              osc.frequency.exponentialRampToValueAtTime(36, now + delay + 0.14);
+              gain.gain.setValueAtTime(0.4, now + delay);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.15);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now + delay);
+              osc.stop(now + delay + 0.16);
+            });
+          }
+
+          playStatic(duration = 0.6) {
+            if (this.muted) return;
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const size = Math.floor(this.ctx.sampleRate * duration);
+            const buffer = this.ctx.createBuffer(1, size, this.ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < size; i++) data[i] = Math.random() * 2 - 1;
+            const src = this.ctx.createBufferSource();
+            src.buffer = buffer;
+
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(1250, now);
+
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+            src.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+            src.start(now);
+          }
+
+          playHeartbeat(intensity = 0.5) {
+            if (this.muted || !this.ctx) return;
+            const now = this.ctx.currentTime;
+            const vol = Math.min(0.3, 0.08 + intensity * 0.22);
+            [0, 0.16].forEach((offset, idx) => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(idx === 0 ? 56 : 45, now + offset);
+              osc.frequency.exponentialRampToValueAtTime(22, now + offset + 0.13);
+              gain.gain.setValueAtTime(vol, now + offset);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.14);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now + offset);
+              osc.stop(now + offset + 0.15);
+            });
+          }
+
+          playScare() {
+            if (this.muted) return;
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            [185, 207, 520, 790].forEach(freq => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(freq, now);
+              osc.frequency.linearRampToValueAtTime(freq * 0.68, now + 0.85);
+              gain.gain.setValueAtTime(0.24, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.92);
+            });
+          }
+        }
+
+        const sfx = new SoundEngine();
+
+        // =====================================================================
+        // 3. 20 DEEPLY HIDDEN ARTIFACTS ("Where did all 412 people go?")
+        // =====================================================================
+        const ARTIFACTS = [
+          {
+            id: 'ledger',
+            name: 'Town Census Ledger',
+            location: 'Floor-to-Ceiling Library Bookshelves',
+            color: 0x7c2d12,
+            clue: 'All 412 residents of Oakhaven are marked "ABSENT — 11:58:04 PM". Not one car or suitcase left town; hot meals remained on tables.'
+          },
+          {
+            id: 'watch',
+            name: 'Stopped Pocket Watch',
+            location: 'Stone Fireplace Mantel',
+            color: 0xd97706,
+            clue: 'Every mechanical watch in the hotel froze at 11:58:04 PM when the Observatory tower bell vibrated at an inaudible pitch.'
+          },
+          {
+            id: 'polaroid',
+            name: 'Empty Square Polaroid',
+            location: 'Panoramic Bay Window Sill',
+            color: 0xe5e7eb,
+            clue: 'A midnight Polaroid of Oakhaven Square: empty cobblestones, yet faint translucent silhouettes stand exactly where the crowd had been.'
+          },
+          {
+            id: 'fork',
+            name: '404.8 Hz Tuning Fork',
+            location: 'Top Shelf Inside Mahogany Wardrobe (Open Doors)',
+            color: 0x94a3b8,
+            clue: 'Engraved: "Harmonic Phase Emitter — Struck at 404.8 Hz, living matter shifts slightly out of phase with ordinary visible light."'
+          },
+          {
+            id: 'coat_note',
+            name: 'Coat Pocket Memo',
+            location: 'Hanging Wool Coat Inside Mahogany Wardrobe',
+            color: 0xfde68a,
+            clue: 'Found in a wool coat: "If the tower bell rings at 404.8 Hz, nobody leaves town—we simply step into the Mirror Static beside you."'
+          },
+          {
+            id: 'false_panel',
+            name: 'Acoustic Blueprint Scroll',
+            location: 'False Back Panel Inside Mahogany Wardrobe',
+            color: 0xf97316,
+            clue: 'Schematic showing the Observatory Bell amplifying 404.8 Hz across the entire valley, shifting all 412 citizens into phase suspension.'
+          },
+          {
+            id: 'key',
+            name: 'Hollow Skeleton Key',
+            location: 'Under Four-Poster Canopy Bed',
+            color: 0xfacc15,
+            clue: 'An ornate brass skeleton key used to unlatch the Linen Closet and the Grandfather Clock pendulum case.'
+          },
+          {
+            id: 'prescription',
+            name: 'Pharmacist’s Rx Log',
+            location: 'Inside Linen Closet (Unlock with Skeleton Key)',
+            color: 0x38bdf8,
+            clue: 'The apothecary’s fountain pen drew a straight line down the page mid-word at 11:58 PM—he vanished while writing a prescription.'
+          },
+          {
+            id: 'telegram',
+            name: 'Mayor’s Unsent Telegram',
+            location: 'Inside Sideboard Cabinet (Open Doors)',
+            color: 0xfb7185,
+            clue: '"URGENT: The Observatory Bell struck 404.8 Hz! I can see my hands turning translucent—tell Room 404 to anchor us back!"'
+          },
+          {
+            id: 'drawer_diary',
+            name: 'Bell-Keeper’s Field Diary',
+            location: 'Sideboard Pull-Out Drawer (Slide Drawer Open)',
+            color: 0xa855f7,
+            clue: '"We miscalculated the harmonic multiplier! The entire town is trapped in the static layer—only the Desk Anchor in 404 can pull them back."'
+          },
+          {
+            id: 'prism',
+            name: 'Cobalt Prism Lens',
+            location: 'Brass Observatory Telescope Stand',
+            color: 0xc084fc,
+            clue: 'Looking through this stained prism reveals hundreds of motionless human silhouettes standing silently in the square below.'
+          },
+          {
+            id: 'astrolabe',
+            name: 'Brass Astrolabe Chart',
+            location: 'Celestial Globe & Writing Corner',
+            color: 0xf59e0b,
+            clue: 'Calculations proving the 404.8 Hz harmonic wave did not harm the 412 townsfolk—it suspended them in a parallel acoustic phase.'
+          },
+          {
+            id: 'tape',
+            name: 'Observatory Reel Tape',
+            location: 'Shortwave Radio Transceiver Console',
+            color: 0x10b981,
+            clue: 'Chorus recorded on magnetic tape: "We are right here in the square! Place the Resonator Coil into the Desk Harmonic Anchor!"'
+          },
+          {
+            id: 'coil',
+            name: 'Harmonic Resonator Coil',
+            location: 'Inside Grandfather Clock Case (Unlock Glass Door)',
+            color: 0x22d3ee,
+            clue: 'The copper-and-quartz core of the Desk Harmonic Anchor. Once placed on your desk, it reverses the 404.8 Hz phase shift.'
+          },
+          {
+            id: 'alcove_cipher',
+            name: 'Harmonic Phase Cipher',
+            location: 'Wall Alcove Behind Oil Painting (Tilt Painting)',
+            color: 0xf43f5e,
+            clue: 'Hidden behind the portrait: mathematical proof that Room 404 sits at the exact focal node of the bell tower’s acoustic dish.'
+          },
+          {
+            id: 'safe_manifest',
+            name: 'Director’s Sealed Dossier',
+            location: 'Reinforced Iron Safe (Requires Lockpick Kit $90)',
+            color: 0xeab308,
+            clue: 'Top-secret report confirming all 412 citizens are alive inside the Mirror Static and awaiting the inverse 404.8 Hz pulse.'
+          },
+          {
+            id: 'chest_crystal',
+            name: 'Quartz Phase Capacitor',
+            location: 'Chained Mahogany Trunk (Requires Lockpick Kit $90)',
+            color: 0x2dd4bf,
+            clue: 'A high-capacity quartz battery cell harvested from the Observatory bell tower to power the Desk Harmonic Anchor.'
+          },
+          {
+            id: 'hose_valve',
+            name: 'Brass Acoustic Coupler',
+            location: '4th-Floor Corridor Fire-Hose Cabinet',
+            color: 0xfb923c,
+            clue: 'Stashed inside the corridor hose box by the night watchman before he phased out mid-patrol.'
+          },
+          {
+            id: 'neighbor_402_ring',
+            name: 'Signet Ring of Room 402',
+            location: 'Knock on Neighbor Door 402 in Corridor',
+            color: 0x60a5fa,
+            clue: 'Slipped under Door 402 by a barricaded survivor: "I watched my family fade into shimmering air in the square at 11:58!"'
+          },
+          {
+            id: 'neighbor_405_vial',
+            name: 'Static-Reactive Phosphor Vial',
+            location: 'Knock on Neighbor Door 405 in Corridor',
+            color: 0x4ade80,
+            clue: 'Passed through Door 405’s mail slot: glows bright amber whenever the 412 phased townsfolk draw near the windows.'
+          }
+        ];
+
+        // =====================================================================
+        // 4. NEIGHBOR DOORS (401, 402, 403, 405, 406) & SUPPLY SHOP DATA
+        // =====================================================================
+        const NEIGHBOR_DOORS = {
+          '401': {
+            room: 'ROOM 401 — END OF WEST HALL',
+            knockedCount: 0,
+            friendly: true,
+            title: 'Barricaded Watchmaker (Room 401)',
+            desc: 'A trembling voice whispers through the brass mail slot: "Thank goodness someone else is still solid! Take this cash from my register—buy a Lockpick Kit from the supply chute and unlock the safe in 404!"',
+            funds: 65,
+            sanityDelta: 10
+          },
+          '402': {
+            room: 'ROOM 402 — WEST CORRIDOR',
+            knockedCount: 0,
+            friendly: true,
+            title: 'Trapped Town Archivist (Room 402)',
+            desc: 'Fingers slide an envelope and a heavy signet ring under the oak threshold: "I saw all 412 townsfolk turn translucent when the bell rang at 404.8 Hz! Take my Signet Ring and $55 for your investigation!"',
+            funds: 55,
+            artifactId: 'neighbor_402_ring',
+            sanityDelta: 8
+          },
+          '403': {
+            room: 'ROOM 403 — ACROSS THE HALL',
+            knockedCount: 0,
+            friendly: false,
+            title: 'PHASE MIMIC BEHIND DOOR 403!',
+            desc: 'A voice imitates a child crying for help—then the mail slot snaps open! Long shadowy claws lunge at your face as a deafening 404.8 Hz shriek blasts from the keyhole!',
+            sanityDelta: -24
+          },
+          '405': {
+            room: 'ROOM 405 — EAST CORRIDOR',
+            knockedCount: 0,
+            friendly: true,
+            title: 'Observatory Chemist (Room 405)',
+            desc: 'Glass clinks behind the deadbolt. A Phosphor Vial and $60 in crumpled bills slide through the slot: "Use this phosphor vial on your desk—it proves our neighbors are still standing right outside in the static!"',
+            funds: 60,
+            artifactId: 'neighbor_405_vial',
+            sanityDelta: 10
+          },
+          '406': {
+            room: 'ROOM 406 — EAST END HALL',
+            knockedCount: 0,
+            friendly: 'random',
+            title: 'Mysterious Guest (Room 406)',
+            desc: 'Heavy footsteps approach the door...',
+            funds: 85,
+            sanityDelta: -20
+          }
+        };
+
+        const SHOP_ITEMS = [
+          {
+            id: 'lockpick',
+            name: 'Master Lockpick Kit',
+            cost: 90,
+            desc: 'Unlocks both the Reinforced Iron Safe and the Chained Mahogany Trunk inside Room 404.',
+            ownedKey: 'hasLockpick'
+          },
+          {
+            id: 'halogen',
+            name: 'High-Output Halogen Bulb',
+            cost: 75,
+            desc: 'Boosts flashlight intensity and banishes Window & Wardrobe entities 45% faster.',
+            ownedKey: 'hasHalogen'
+          },
+          {
+            id: 'deadbolt',
+            name: 'Heavy Corridor Deadbolt Bar',
+            cost: 80,
+            desc: 'Reinforces the Double Oak Entry Doors so night mimics take twice as long to breach.',
+            ownedKey: 'doorBarricaded'
+          },
+          {
+            id: 'tonic',
+            name: 'Laudanum & Alkaline Pack',
+            cost: 45,
+            desc: 'Immediately restores +35% Sanity and +45% Flashlight Battery.',
+            consumable: true
+          }
+        ];
+
+        // =====================================================================
+        // 5. GAME STATE (ENDLESS NIGHTS, FUNDS, 20 ARTIFACTS)
+        // =====================================================================
+        const state = {
+          phase: 'TITLE', // TITLE, DAY, NIGHT, ENDING
+          day: 1,
+          nightsSurvived: 0,
+          ap: 8,
+          maxAp: 8,
+          funds: 40,
+          battery: 100,
+          sanity: 100,
+
+          foundArtifacts: [],
+          placedArtifacts: [],
+          mysterySolved: false,
+
+          hasLockpick: false,
+          hasHalogen: false,
+          doorBarricaded: false,
+
+          // Hinged Doors, Closets, Drawers, Safe & Painting State
+          hinges: {
+            entryLeft: { open: false, current: 0, target: 0 },
+            entryRight: { open: false, current: 0, target: 0 },
+            wardrobeLeft: { open: false, current: 0, target: 0 },
+            wardrobeRight: { open: false, current: 0, target: 0 },
+            falsePanel: { open: false, current: 0, target: 0 },
+            linenDoor: { open: false, current: 0, target: 0 },
+            cabinetLeft: { open: false, current: 0, target: 0 },
+            cabinetRight: { open: false, current: 0, target: 0 },
+            cabinetDrawer: { open: false, current: 0, target: 0 },
+            clockDoor: { open: false, current: 0, target: 0 },
+            paintingTilt: { open: false, current: 0, target: 0 },
+            safeDoor: { open: false, current: 0, target: 0 },
+            chestLid: { open: false, current: 0, target: 0 },
+            hoseDoor: { open: false, current: 0, target: 0 }
+          },
+
+          // First-Person Controls
+          yaw: 0,
+          pitch: 0,
+          keys: {},
+          isDraggingLook: false,
+          prevMouseX: 0,
+          prevMouseY: 0,
+          footstepTimer: 0,
+
+          // Endless Night Survival
+          nightElapsed: 0,
+          nightDuration: 42,
+          flashlightOn: false,
+          flashlightFlare: false,
+          isHiding: false,
+          holdingBreath: false,
+          breathMeter: 15,
+
+          threats: {
+            window: { active: false, progress: 0 },
+            door: { active: false, progress: 0 },
+            wardrobe: { active: false, progress: 0 },
+            phantom: { active: false, progress: 0 }
+          },
+          spawnCooldown: 4.5,
+          heartbeatTimer: 0
+        };
+
+        // =====================================================================
+        // 6. THREE.JS 3D SCENE (OBSERVATORY SUITE + 4TH-FLOOR CORRIDOR)
+        // =====================================================================
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0a0d12);
+        scene.fog = new THREE.FogExp2(0x0a0d12, 0.024);
+
+        const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 120);
+        camera.position.set(0, 1.72, 5.4);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        container.appendChild(renderer.domElement);
+
+        const WALL_H = 5.4;
+
+        // Procedural Textures & Materials
+        const texFloor = createWoodTexture('#2e1c11', '#140b06', 6, 6);
+        const texMahogany = createWoodTexture('#452114', '#1f0d07', 2, 2);
+        const texOak = createWoodTexture('#59351e', '#29160a', 2, 2);
+        const texWalnut = createWoodTexture('#331d11', '#170c06', 2, 2);
+        const texWall = createWallTexture();
+        const texRug = createPersianRugTexture();
+        const texBrick = createBrickTexture();
+        const texClockDial = createClockDialTexture();
+
+        const matFloor = new THREE.MeshStandardMaterial({ map: texFloor, roughness: 0.68, metalness: 0.08 });
+        const matWall = new THREE.MeshStandardMaterial({ map: texWall, roughness: 0.85 });
+        const matCeiling = new THREE.MeshStandardMaterial({ color: 0x1a1817, roughness: 0.9 });
+        const matMahogany = new THREE.MeshStandardMaterial({ map: texMahogany, roughness: 0.48, metalness: 0.08 });
+        const matOak = new THREE.MeshStandardMaterial({ map: texOak, roughness: 0.55, metalness: 0.06 });
+        const matWalnut = new THREE.MeshStandardMaterial({ map: texWalnut, roughness: 0.58 });
+        const matBrass = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.28, metalness: 0.85 });
+        const matIron = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.42, metalness: 0.8 });
+        const matBrick = new THREE.MeshStandardMaterial({ map: texBrick, roughness: 0.9 });
+        const matRug = new THREE.MeshStandardMaterial({ map: texRug, roughness: 0.92 });
+        const matGlass = new THREE.MeshPhysicalMaterial({
+          color: 0x9ec5e0, transparent: true, opacity: 0.26, roughness: 0.15, metalness: 0.1
+        });
+
+        // Suite Floor & Ceiling (18m x 18m: x in [-9, 9], z in [-9, 9])
+        const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), matFloor);
+        floorMesh.rotation.x = -Math.PI / 2;
+        floorMesh.receiveShadow = true;
+        scene.add(floorMesh);
+
+        const ceilingMesh = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), matCeiling);
+        ceilingMesh.rotation.x = Math.PI / 2;
+        ceilingMesh.position.y = WALL_H;
+        scene.add(ceilingMesh);
+
+        [-6, -2, 2, 6].forEach(bx => {
+          const beam = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, 18), matWalnut);
+          beam.position.set(bx, WALL_H - 0.14, 0);
+          scene.add(beam);
+        });
+
+        // Brass Chandelier
+        const chandelier = new THREE.Group();
+        chandelier.position.set(0, WALL_H - 0.9, 0);
+        const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.9), matBrass);
+        chain.position.y = 0.45;
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.04, 10, 24), matBrass);
+        ring.rotation.x = Math.PI / 2;
+        chandelier.add(chain, ring);
+        for (let i = 0; i < 6; i++) {
+          const ang = (i / 6) * Math.PI * 2;
+          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffedd5 }));
+          bulb.position.set(Math.cos(ang) * 0.85, 0.08, Math.sin(ang) * 0.85);
+          chandelier.add(bulb);
+        }
+        scene.add(chandelier);
+
+        // Persian Rug under Central Desk
+        const rugMesh = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 6.4), matRug);
+        rugMesh.rotation.x = -Math.PI / 2;
+        rugMesh.position.set(0, 0.01, 0);
+        rugMesh.receiveShadow = true;
+        scene.add(rugMesh);
+
+        // Exterior Empty Oakhaven Town Square (Beyond North Windows z = -9)
+        const outsideGround = new THREE.Mesh(
+          new THREE.PlaneGeometry(46, 34),
+          new THREE.MeshStandardMaterial({ color: 0x10151d, roughness: 0.92 })
+        );
+        outsideGround.rotation.x = -Math.PI / 2;
+        outsideGround.position.set(0, -0.05, -22);
+        scene.add(outsideGround);
+
+        const townMat = new THREE.MeshStandardMaterial({ color: 0x0b0f17, roughness: 0.9 });
+        [[-7.5, -18, 4.5, 8], [-1.5, -21, 5.5, 10.5], [5.8, -17, 5, 7.5], [10, -20, 4, 9]].forEach(([bx, bz, bw, bh]) => {
+          const b = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 4.5), townMat);
+          b.position.set(bx, bh / 2 - 0.1, bz);
+          scene.add(b);
+        });
+
+        const lampPost = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 4.4), matIron);
+        lampPost.position.set(-2.6, 2.1, -12.5);
+        scene.add(lampPost);
+        const streetLampLight = new THREE.PointLight(0x7aa2d6, 1.5, 18);
+        streetLampLight.position.set(-2.6, 4.3, -12.5);
+        scene.add(streetLampLight);
+
+        // Suite Walls
+        const westWall = new THREE.Mesh(new THREE.BoxGeometry(0.35, WALL_H, 18), matWall);
+        westWall.position.set(-9, WALL_H / 2, 0);
+        scene.add(westWall);
+
+        const eastWall = new THREE.Mesh(new THREE.BoxGeometry(0.35, WALL_H, 18), matWall);
+        eastWall.position.set(9, WALL_H / 2, 0);
+        scene.add(eastWall);
+
+        // South Wall with Double Entry Door Opening (x in [-1.35, 1.35])
+        const southLeft = new THREE.Mesh(new THREE.BoxGeometry(7.65, WALL_H, 0.35), matWall);
+        southLeft.position.set(-5.175, WALL_H / 2, 9);
+        scene.add(southLeft);
+
+        const southRight = new THREE.Mesh(new THREE.BoxGeometry(7.65, WALL_H, 0.35), matWall);
+        southRight.position.set(5.175, WALL_H / 2, 9);
+        scene.add(southRight);
+
+        const southHeader = new THREE.Mesh(new THREE.BoxGeometry(2.7, WALL_H - 3.2, 0.35), matWall);
+        southHeader.position.set(0, 3.2 + (WALL_H - 3.2) / 2, 9);
+        scene.add(southHeader);
+
+        // North Wall with Panoramic Bay Windows
+        const northLeft = new THREE.Mesh(new THREE.BoxGeometry(4.6, WALL_H, 0.35), matWall);
+        northLeft.position.set(-6.7, WALL_H / 2, -9);
+        scene.add(northLeft);
+
+        const northRight = new THREE.Mesh(new THREE.BoxGeometry(4.6, WALL_H, 0.35), matWall);
+        northRight.position.set(6.7, WALL_H / 2, -9);
+        scene.add(northRight);
+
+        const northBottom = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.95, 0.35), matWall);
+        northBottom.position.set(0, 0.475, -9);
+        scene.add(northBottom);
+
+        const northTop = new THREE.Mesh(new THREE.BoxGeometry(8.8, 1.15, 0.35), matWall);
+        northTop.position.set(0, 4.825, -9);
+        scene.add(northTop);
+
+        const windowPane = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 3.3), matGlass);
+        windowPane.position.set(0, 2.6, -9);
+        scene.add(windowPane);
+
+        [-2.85, 0, 2.85].forEach(mx => {
+          const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.3, 0.28), matWalnut);
+          mullion.position.set(mx, 2.6, -9);
+          scene.add(mullion);
+        });
+
+        // Interaction & Collision Registries
+        const interactables = [];
+        const colliders = [];
+
+        function registerInteractable(mesh, id, labelFn) {
+          mesh.userData = { interactId: id, labelFn: typeof labelFn === 'function' ? labelFn : () => labelFn };
+          interactables.push(mesh);
+        }
+
+        function addCollider(cx, cz, halfW, halfD) {
+          colliders.push({ minX: cx - halfW, maxX: cx + halfW, minZ: cz - halfD, maxZ: cz + halfD });
+        }
+
+        function createHingedDoor(width, height, depth, material, hingeSide = 'left') {
+          const pivot = new THREE.Group();
+          const sign = hingeSide === 'left' ? 1 : -1;
+          const slab = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
+          slab.position.set(sign * (width / 2), 0, 0);
+          slab.castShadow = true;
+          slab.receiveShadow = true;
+          pivot.add(slab);
+
+          const panelTop = new THREE.Mesh(new THREE.BoxGeometry(width * 0.68, height * 0.36, depth + 0.03), matWalnut);
+          panelTop.position.set(sign * (width / 2), height * 0.22, 0);
+          const panelBot = new THREE.Mesh(new THREE.BoxGeometry(width * 0.68, height * 0.36, depth + 0.03), matWalnut);
+          panelBot.position.set(sign * (width / 2), -height * 0.22, 0);
+          pivot.add(panelTop, panelBot);
+
+          const knob = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 10), matBrass);
+          knob.position.set(sign * (width - 0.14), -0.05, depth / 2 + 0.04);
+          const knobBack = knob.clone();
+          knobBack.position.z = -depth / 2 - 0.04;
+          pivot.add(knob, knobBack);
+
+          return { pivot, slab };
+        }
+
+        // =====================================================================
+        // 7. CONNECTED 4TH-FLOOR HOTEL CORRIDOR & 5 NEIGHBOR DOORS (401–406)
+        // =====================================================================
+        // Corridor spans x in [-11.5, 11.5], z in [9.15, 13.8]
+        const hallFloor = new THREE.Mesh(new THREE.PlaneGeometry(23.5, 4.8), matFloor);
+        hallFloor.rotation.x = -Math.PI / 2;
+        hallFloor.position.set(0, 0, 11.5);
+        scene.add(hallFloor);
+
+        // Crimson Corridor Runner Carpet
+        const hallCarpet = new THREE.Mesh(
+          new THREE.PlaneGeometry(22.5, 2.2),
+          new THREE.MeshStandardMaterial({ color: 0x4c1118, roughness: 0.92 })
+        );
+        hallCarpet.rotation.x = -Math.PI / 2;
+        hallCarpet.position.set(0, 0.012, 11.5);
+        scene.add(hallCarpet);
+
+        const hallCeiling = new THREE.Mesh(new THREE.PlaneGeometry(23.5, 4.8), matCeiling);
+        hallCeiling.rotation.x = Math.PI / 2;
+        hallCeiling.position.set(0, 4.2, 11.5);
+        scene.add(hallCeiling);
+
+        const hallSouthWall = new THREE.Mesh(new THREE.BoxGeometry(23.5, 4.2, 0.35), matWall);
+        hallSouthWall.position.set(0, 2.1, 13.9);
+        scene.add(hallSouthWall);
+
+        const hallWestWall = new THREE.Mesh(new THREE.BoxGeometry(0.35, 4.2, 4.8), matWall);
+        hallWestWall.position.set(-11.6, 2.1, 11.5);
+        scene.add(hallWestWall);
+
+        const hallEastWall = new THREE.Mesh(new THREE.BoxGeometry(0.35, 4.2, 4.8), matWall);
+        hallEastWall.position.set(11.6, 2.1, 11.5);
+        scene.add(hallEastWall);
+
+        // Corridor Warm Wall Sconce Lights
+        [-7.5, 0, 7.5].forEach(lx => {
+          const sconceLight = new THREE.PointLight(0xf59e0b, 1.0, 9);
+          sconceLight.position.set(lx, 2.8, 13.4);
+          scene.add(sconceLight);
+        });
+
+        // Room 404 Brass Plaque outside entry
+        const plaque404 = new THREE.Mesh(
+          new THREE.BoxGeometry(0.55, 0.25, 0.04),
+          new THREE.MeshStandardMaterial({ map: createRoomPlaqueTexture('404') })
+        );
+        plaque404.position.set(-1.75, 2.0, 9.2);
+        scene.add(plaque404);
+
+        // 5 Knockable Neighbor Doors along the 4th-Floor Corridor
+        const neighborDoorConfigs = [
+          { num: '401', x: -8.5, z: 13.7, rotY: 0 },
+          { num: '402', x: -4.2, z: 13.7, rotY: 0 },
+          { num: '403', x:  0.0, z: 13.7, rotY: 0 },
+          { num: '405', x:  4.2, z: 13.7, rotY: 0 },
+          { num: '406', x:  8.5, z: 13.7, rotY: 0 }
+        ];
+
+        neighborDoorConfigs.forEach(cfg => {
+          const dGroup = new THREE.Group();
+          dGroup.position.set(cfg.x, 0, cfg.z);
+          dGroup.rotation.y = cfg.rotY;
+          scene.add(dGroup);
+
+          const frame = new THREE.Mesh(new THREE.BoxGeometry(1.55, 3.05, 0.16), matWalnut);
+          frame.position.set(0, 1.525, 0);
+          const slab = new THREE.Mesh(new THREE.BoxGeometry(1.36, 2.92, 0.12), matMahogany);
+          slab.position.set(0, 1.46, -0.04);
+          const knob = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), matBrass);
+          knob.position.set(0.5, 1.35, -0.12);
+          const mailSlot = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.08, 0.04), matBrass);
+          mailSlot.position.set(0, 1.15, -0.11);
+          const plaque = new THREE.Mesh(
+            new THREE.BoxGeometry(0.46, 0.22, 0.04),
+            new THREE.MeshStandardMaterial({ map: createRoomPlaqueTexture(cfg.num) })
+          );
+          plaque.position.set(0, 2.15, -0.11);
+
+          dGroup.add(frame, slab, knob, mailSlot, plaque);
+          registerInteractable(slab, `knock_${cfg.num}`, () =>
+            state.phase === 'DAY'
+              ? `Knock on Neighbor Door ${cfg.num} [E] (Costs 1 AP — Survivor $ or Mimic?)`
+              : `Room ${cfg.num} — Deadbolted for the Night`
+          );
+        });
+
+        // Corridor Fire-Hose Cabinet (x = -5.5, z = 9.25) containing Brass Acoustic Coupler
+        const hoseGroup = new THREE.Group();
+        hoseGroup.position.set(-5.5, 0, 9.25);
+        scene.add(hoseGroup);
+
+        const hoseBox = new THREE.Mesh(
+          new THREE.BoxGeometry(0.95, 1.15, 0.32),
+          new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.45, metalness: 0.4 })
+        );
+        hoseBox.position.set(0, 1.45, 0.16);
+        hoseGroup.add(hoseBox);
+
+        const propCoupler = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.025, 8, 16), matBrass);
+        propCoupler.position.set(0.15, 1.35, 0.22);
+        hoseGroup.add(propCoupler);
+        registerInteractable(propCoupler, 'take_hose_valve', () => 'Take Brass Acoustic Coupler [E]');
+
+        const hoseDoorPivot = new THREE.Group();
+        hoseDoorPivot.position.set(-0.45, 1.45, 0.33);
+        const hoseGlassDoor = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.08, 0.04), matGlass);
+        hoseGlassDoor.position.set(0.45, 0, 0);
+        hoseDoorPivot.add(hoseGlassDoor);
+        hoseGroup.add(hoseDoorPivot);
+        registerInteractable(hoseGlassDoor, 'hose_door', () =>
+          state.hinges.hoseDoor.open ? 'Close Corridor Fire-Hose Cabinet [E]' : 'Open Corridor Fire-Hose Cabinet [E]'
+        );
+
+        // =====================================================================
+        // 8. GRAND CENTRAL INVESTIGATOR'S DESK (20 ARTIFACT SLOTS + ANCHOR)
+        // =====================================================================
+        const deskGroup = new THREE.Group();
+        deskGroup.position.set(0, 0, 0);
+        scene.add(deskGroup);
+        addCollider(0, 0, 2.15, 1.15);
+
+        const deskTop = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.14, 1.95), matMahogany);
+        deskTop.position.set(0, 0.85, 0);
+        deskTop.castShadow = true;
+        deskTop.receiveShadow = true;
+        deskGroup.add(deskTop);
+        registerInteractable(deskTop, 'desk', () => 'Central Investigator’s Desk — Place & Inspect 20 Artifacts [E]');
+
+        [-1.5, 1.5].forEach(dx => {
+          const pedestal = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.82, 1.68), matWalnut);
+          pedestal.position.set(dx, 0.41, 0);
+          deskGroup.add(pedestal);
+        });
+
+        const deskMat = new THREE.Mesh(
+          new THREE.BoxGeometry(2.85, 0.02, 1.38),
+          new THREE.MeshStandardMaterial({ color: 0x163828, roughness: 0.88 })
+        );
+        deskMat.position.set(-0.1, 0.93, 0.04);
+        deskGroup.add(deskMat);
+        registerInteractable(deskMat, 'desk', () => 'Evidence Blotter Mat — Open Case Files & Deduction Board [E]');
+
+        // Brass Banker's Lamp
+        const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.19, 0.06, 16), matBrass);
+        lampBase.position.set(1.62, 0.95, -0.54);
+        const lampStem = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.38), matBrass);
+        lampStem.position.set(1.62, 1.14, -0.54);
+        const lampShade = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.09, 0.14, 0.28, 12),
+          new THREE.MeshStandardMaterial({ color: 0x047857, emissive: 0x065f46, roughness: 0.28 })
+        );
+        lampShade.rotation.z = Math.PI / 2;
+        lampShade.position.set(1.62, 1.33, -0.54);
+        deskGroup.add(lampBase, lampStem, lampShade);
+
+        const deskLampLight = new THREE.PointLight(0xffcf75, 1.75, 9.5);
+        deskLampLight.position.set(1.45, 1.24, -0.45);
+        deskGroup.add(deskLampLight);
+
+        // Central Harmonic Resonance Anchor Core
+        const anchorRing = new THREE.Mesh(
+          new THREE.TorusGeometry(0.2, 0.026, 12, 28),
+          new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x000000, metalness: 0.9, roughness: 0.2 })
+        );
+        anchorRing.rotation.x = Math.PI / 2;
+        anchorRing.position.set(-0.1, 0.95, 0.04);
+        deskGroup.add(anchorRing);
+
+        // 20 Physical 3D Artifact Miniatures Arranged in Two Rows of 10 on the Desk Blotter
+        const deskArtifactMeshes = {};
+        ARTIFACTS.forEach((art, idx) => {
+          const row = idx < 10 ? 0 : 1;
+          const col = idx % 10;
+          const sx = -1.36 + col * 0.28;
+          const sz = row === 0 ? -0.44 : 0.48;
+          const sy = 0.97;
+
+          let geo;
+          if (idx % 4 === 0) geo = new THREE.BoxGeometry(0.2, 0.045, 0.24);
+          else if (idx % 4 === 1) geo = new THREE.CylinderGeometry(0.06, 0.06, 0.08, 14);
+          else if (idx % 4 === 2) geo = new THREE.OctahedronGeometry(0.065);
+          else geo = new THREE.TorusGeometry(0.065, 0.016, 8, 16);
+
+          const mat = new THREE.MeshStandardMaterial({
+            color: art.color,
+            emissive: art.color,
+            emissiveIntensity: 0.25,
+            roughness: 0.35,
+            metalness: 0.45
+          });
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.set(sx, sy, sz);
+          if (idx % 4 === 3) mesh.rotation.x = Math.PI / 2;
+          mesh.visible = false;
+          deskGroup.add(mesh);
+          registerInteractable(mesh, 'desk', () => `Placed Artifact #${idx + 1}: ${art.name}`);
+          deskArtifactMeshes[art.id] = mesh;
+        });
+
+        // =====================================================================
+        // 9. SUITE FURNITURE, CLOSETS, SAFES, SUPPLY CHUTE & SECRET ALCOVES
+        // =====================================================================
+
+        // 1. DOUBLE OAK ENTRY DOORS (South Wall, z = 8.85 — Opens into Corridor!)
+        const entryGroup = new THREE.Group();
+        entryGroup.position.set(0, 0, 8.85);
+        scene.add(entryGroup);
+
+        const entryCasingTop = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.16, 0.35), matWalnut);
+        entryCasingTop.position.set(0, 3.22, 0);
+        entryGroup.add(entryCasingTop);
+
+        const entryDoorL = createHingedDoor(1.32, 3.12, 0.14, matOak, 'left');
+        entryDoorL.pivot.position.set(-1.33, 1.56, 0);
+        entryGroup.add(entryDoorL.pivot);
+        registerInteractable(entryDoorL.slab, 'entry_doors', () =>
+          state.hinges.entryLeft.open ? 'Close Double Oak Entry Doors [E]' : 'Swing Open Entry Doors to 4th-Floor Corridor [E]'
+        );
+
+        const entryDoorR = createHingedDoor(1.32, 3.12, 0.14, matOak, 'right');
+        entryDoorR.pivot.position.set(1.33, 1.56, 0);
+        entryGroup.add(entryDoorR.pivot);
+        registerInteractable(entryDoorR.slab, 'entry_doors', () =>
+          state.hinges.entryRight.open ? 'Close Double Oak Entry Doors [E]' : 'Swing Open Entry Doors to 4th-Floor Corridor [E]'
+        );
+
+        const barricadeBar = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 0.1), matBrass);
+        barricadeBar.position.set(0, 1.35, -0.14);
+        barricadeBar.visible = false;
+        entryGroup.add(barricadeBar);
+
+        // 2. ANTIQUE MAHOGANY WARDROBE WITH FALSE BACK PANEL (West Wall, x = -8.15, z = -3.4)
+        const wardrobeGroup = new THREE.Group();
+        wardrobeGroup.position.set(-8.15, 0, -3.4);
+        scene.add(wardrobeGroup);
+        addCollider(-8.15, -3.4, 0.72, 1.45);
+
+        const wBack = new THREE.Mesh(new THREE.BoxGeometry(0.1, 3.4, 2.7), matWalnut);
+        wBack.position.set(-0.55, 1.7, 0);
+        const wTop = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.14, 2.82), matMahogany);
+        wTop.position.set(0, 3.42, 0);
+        const wBot = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.18, 2.76), matMahogany);
+        wBot.position.set(0, 0.09, 0);
+        const wSideN = new THREE.Mesh(new THREE.BoxGeometry(1.18, 3.35, 0.12), matMahogany);
+        wSideN.position.set(0, 1.7, -1.32);
+        const wSideS = new THREE.Mesh(new THREE.BoxGeometry(1.18, 3.35, 0.12), matMahogany);
+        wSideS.position.set(0, 1.7, 1.32);
+        const wShelf = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.06, 2.54), matWalnut);
+        wShelf.position.set(-0.02, 2.55, 0);
+        const wRod = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.54), matBrass);
+        wRod.rotation.x = Math.PI / 2;
+        wRod.position.set(0.05, 2.38, 0);
+        wardrobeGroup.add(wBack, wTop, wBot, wSideN, wSideS, wShelf, wRod);
+
+        [-0.85, -0.45, 0.35, 0.78].forEach((cz, i) => {
+          const coat = new THREE.Mesh(
+            new THREE.BoxGeometry(0.38, 1.35, 0.24),
+            new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x1f2937 : 0x3f2e21, roughness: 0.88 })
+          );
+          coat.position.set(0.05, 1.65, cz);
+          wardrobeGroup.add(coat);
+        });
+
+        // Artifact #4: Tuning Fork on top shelf
+        const propFork = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.34), matBrass);
+        propFork.rotation.z = Math.PI / 2;
+        propFork.position.set(0.12, 2.61, 0.55);
+        wardrobeGroup.add(propFork);
+        registerInteractable(propFork, 'take_fork', () => 'Take 404.8 Hz Tuning Fork [E]');
+
+        // Artifact #5: Coat Pocket Memo
+        const propCoatNote = new THREE.Mesh(
+          new THREE.BoxGeometry(0.16, 0.22, 0.04),
+          new THREE.MeshStandardMaterial({ color: 0xfef3c7 })
+        );
+        propCoatNote.position.set(0.26, 1.45, -0.45);
+        wardrobeGroup.add(propCoatNote);
+        registerInteractable(propCoatNote, 'take_coat_note', () => 'Take Coat Pocket Memo [E]');
+
+        // Artifact #6: False Back Panel inside Wardrobe concealing Acoustic Blueprint Scroll
+        const propScroll = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.04, 0.04, 0.42),
+          new THREE.MeshStandardMaterial({ color: 0xf97316 })
+        );
+        propScroll.position.set(-0.42, 0.65, 0);
+        wardrobeGroup.add(propScroll);
+        registerInteractable(propScroll, 'take_false_panel', () => 'Take Acoustic Blueprint Scroll [E]');
+
+        const falsePanelMesh = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.9, 1.1), matOak);
+        falsePanelMesh.position.set(-0.34, 0.65, 0);
+        wardrobeGroup.add(falsePanelMesh);
+        registerInteractable(falsePanelMesh, 'false_panel', () =>
+          state.hinges.falsePanel.open ? 'Slide False Back Panel Closed [E]' : 'Slide Loose Wardrobe Back Panel [E]'
+        );
+
+        const wDoorL = createHingedDoor(1.26, 3.16, 0.09, matMahogany, 'left');
+        wDoorL.pivot.rotation.y = -Math.PI / 2;
+        wDoorL.pivot.position.set(0.58, 1.72, -1.27);
+        wardrobeGroup.add(wDoorL.pivot);
+        registerInteractable(wDoorL.slab, 'wardrobe_doors', () =>
+          state.hinges.wardrobeLeft.open ? 'Close Mahogany Wardrobe Doors [E]' : 'Open Mahogany Wardrobe Doors [E]'
+        );
+
+        const wDoorR = createHingedDoor(1.26, 3.16, 0.09, matMahogany, 'right');
+        wDoorR.pivot.rotation.y = -Math.PI / 2;
+        wDoorR.pivot.position.set(0.58, 1.72, 1.27);
+        wardrobeGroup.add(wDoorR.pivot);
+        registerInteractable(wDoorR.slab, 'wardrobe_doors', () =>
+          state.hinges.wardrobeRight.open ? 'Close Mahogany Wardrobe Doors [E]' : 'Open Mahogany Wardrobe Doors [E]'
+        );
+
+        // 3. LOCKED LINEN CLOSET (West Wall, x = -8.25, z = 0.4)
+        const linenGroup = new THREE.Group();
+        linenGroup.position.set(-8.25, 0, 0.4);
+        scene.add(linenGroup);
+        addCollider(-8.25, 0.4, 0.62, 0.85);
+
+        const lBack = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.9, 1.5), matWalnut);
+        lBack.position.set(-0.45, 1.45, 0);
+        const lTop = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.12, 1.62), matOak);
+        lTop.position.set(0, 2.92, 0);
+        const lBot = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.14, 1.56), matOak);
+        lBot.position.set(0, 0.07, 0);
+        const lSideN = new THREE.Mesh(new THREE.BoxGeometry(0.98, 2.85, 0.1), matOak);
+        lSideN.position.set(0, 1.45, -0.74);
+        const lSideS = new THREE.Mesh(new THREE.BoxGeometry(0.98, 2.85, 0.1), matOak);
+        lSideS.position.set(0, 1.45, 0.74);
+        const lShelf1 = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.05, 1.4), matWalnut);
+        lShelf1.position.set(0, 1.1, 0);
+        const lShelf2 = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.05, 1.4), matWalnut);
+        lShelf2.position.set(0, 1.95, 0);
+        linenGroup.add(lBack, lTop, lBot, lSideN, lSideS, lShelf1, lShelf2);
+
+        const propRxLog = new THREE.Mesh(
+          new THREE.BoxGeometry(0.32, 0.06, 0.4),
+          new THREE.MeshStandardMaterial({ color: 0x0284c7 })
+        );
+        propRxLog.position.set(0.05, 2.01, 0.25);
+        linenGroup.add(propRxLog);
+        registerInteractable(propRxLog, 'take_prescription', () => 'Take Pharmacist’s Rx Log [E]');
+
+        const linenDoor = createHingedDoor(1.38, 2.75, 0.08, matOak, 'left');
+        linenDoor.pivot.rotation.y = -Math.PI / 2;
+        linenDoor.pivot.position.set(0.48, 1.48, -0.69);
+        linenGroup.add(linenDoor.pivot);
+        registerInteractable(linenDoor.slab, 'linen_door', () =>
+          state.hinges.linenDoor.open ? 'Close Linen Closet Door [E]' : 'Open Linen Closet Door [E]'
+        );
+
+        // 4. FOUR-POSTER CANOPY BED (West Wall, x = -6.8, z = 4.6)
+        const bedGroup = new THREE.Group();
+        bedGroup.position.set(-6.8, 0, 4.6);
+        scene.add(bedGroup);
+        addCollider(-6.8, 4.6, 1.65, 1.35);
+
+        const bedFrame = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.24, 2.3), matMahogany);
+        bedFrame.position.set(0, 0.56, 0);
+        const headboard = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.85, 2.35), matMahogany);
+        headboard.position.set(-1.45, 1.25, 0);
+        const mattress = new THREE.Mesh(
+          new THREE.BoxGeometry(2.8, 0.3, 2.15),
+          new THREE.MeshStandardMaterial({ color: 0x4c1d24, roughness: 0.86 })
+        );
+        mattress.position.set(0.05, 0.82, 0);
+        bedGroup.add(bedFrame, headboard, mattress);
+        registerInteractable(mattress, 'bed', () =>
+          state.phase === 'NIGHT' ? 'Hide Beneath Canopy Bed [E]' : 'Search Under Canopy Bed [E]'
+        );
+
+        [[-1.42, -1.08], [1.42, -1.08], [-1.42, 1.08], [1.42, 1.08]].forEach(([px, pz]) => {
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 3.1), matMahogany);
+          post.position.set(px, 1.55, pz);
+          bedGroup.add(post);
+        });
+        const canopyTop = new THREE.Mesh(new THREE.BoxGeometry(3.05, 0.12, 2.35), matMahogany);
+        canopyTop.position.set(0, 3.1, 0);
+        bedGroup.add(canopyTop);
+
+        // 5. GRANDFATHER CLOCK WITH GLASS DOOR (North-West Corner, x = -7.8, z = -7.8)
+        const clockGroup = new THREE.Group();
+        clockGroup.position.set(-7.8, 0, -7.8);
+        clockGroup.rotation.y = Math.PI / 4;
+        scene.add(clockGroup);
+        addCollider(-7.8, -7.8, 0.65, 0.65);
+
+        const clockBody = new THREE.Mesh(new THREE.BoxGeometry(0.85, 2.85, 0.55), matMahogany);
+        clockBody.position.set(0, 1.425, 0);
+        const clockCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.56, 16), matMahogany);
+        clockCrown.rotation.x = Math.PI / 2;
+        clockCrown.position.set(0, 2.85, 0);
+        const clockDial = new THREE.Mesh(
+          new THREE.CircleGeometry(0.32, 24),
+          new THREE.MeshStandardMaterial({ map: texClockDial })
+        );
+        clockDial.position.set(0, 2.45, 0.285);
+        clockGroup.add(clockBody, clockCrown, clockDial);
+
+        const pendulumPivot = new THREE.Group();
+        pendulumPivot.position.set(0, 1.9, 0.22);
+        const pendRod = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.95), matBrass);
+        pendRod.position.y = -0.48;
+        const pendBob = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 16), matBrass);
+        pendBob.rotation.x = Math.PI / 2;
+        pendBob.position.y = -0.95;
+        pendulumPivot.add(pendRod, pendBob);
+        clockGroup.add(pendulumPivot);
+
+        const propCoil = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.08, 0.08, 0.2, 16),
+          new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0891b2, emissiveIntensity: 0.6 })
+        );
+        propCoil.position.set(0, 0.62, 0.2);
+        clockGroup.add(propCoil);
+        registerInteractable(propCoil, 'take_coil', () => 'Take Harmonic Resonator Coil [E]');
+
+        const clockDoorPivot = new THREE.Group();
+        clockDoorPivot.position.set(-0.34, 1.25, 0.28);
+        const clockGlassSlab = new THREE.Mesh(new THREE.BoxGeometry(0.68, 1.55, 0.04), matGlass);
+        clockGlassSlab.position.set(0.34, 0, 0);
+        clockDoorPivot.add(clockGlassSlab);
+        clockGroup.add(clockDoorPivot);
+        registerInteractable(clockGlassSlab, 'clock_door', () =>
+          state.hinges.clockDoor.open ? 'Close Grandfather Clock Case [E]' : 'Open Grandfather Clock Case [E]'
+        );
+
+        // 6. BRASS TELESCOPE & PANORAMIC BAY WINDOWS
+        const teleGroup = new THREE.Group();
+        teleGroup.position.set(2.6, 0, -7.3);
+        scene.add(teleGroup);
+        addCollider(2.6, -7.3, 0.65, 0.65);
+
+        [0, 2.1, 4.2].forEach(ang => {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, 1.65), matWalnut);
+          leg.position.set(Math.cos(ang) * 0.35, 0.78, Math.sin(ang) * 0.35);
+          leg.rotation.z = Math.cos(ang) * 0.25;
+          leg.rotation.x = -Math.sin(ang) * 0.25;
+          teleGroup.add(leg);
+        });
+        const teleTube = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.13, 1.45, 18), matBrass);
+        teleTube.rotation.x = Math.PI / 2 - 0.18;
+        teleTube.position.set(0, 1.72, -0.15);
+        teleGroup.add(teleTube);
+        registerInteractable(teleTube, 'telescope', () => 'Peer Through Brass Telescope & Inspect Stand [E]');
+
+        const windowSill = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.14, 0.6), matMahogany);
+        windowSill.position.set(0, 0.98, -8.8);
+        scene.add(windowSill);
+        registerInteractable(windowSill, 'window', () => 'Inspect Panoramic Window Sill & Oakhaven Square [E]');
+
+        // 7. BRICK FIREPLACE & TILTABLE OIL PAINTING SECRET ALCOVE (East Wall, x = 8.35, z = -3.6)
+        const fireplaceGroup = new THREE.Group();
+        fireplaceGroup.position.set(8.35, 0, -3.6);
+        scene.add(fireplaceGroup);
+        addCollider(8.35, -3.6, 0.75, 1.55);
+
+        const hearth = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.35, 2.7), matBrick);
+        hearth.position.set(0, 1.175, 0);
+        const mantelShelf = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.16, 3.0), matMahogany);
+        mantelShelf.position.set(-0.06, 2.4, 0);
+        const firebox = new THREE.Mesh(
+          new THREE.BoxGeometry(0.45, 0.95, 1.25),
+          new THREE.MeshStandardMaterial({ color: 0x0c0a09 })
+        );
+        firebox.position.set(-0.32, 0.5, 0);
+        fireplaceGroup.add(hearth, mantelShelf, firebox);
+        registerInteractable(mantelShelf, 'fireplace', () => 'Search Carved Fireplace Mantel & Hearth [E]');
+
+        // Hidden Wall Alcove & Tiltable Oil Painting above Mantel
+        const propCipher = new THREE.Mesh(
+          new THREE.BoxGeometry(0.06, 0.45, 0.35),
+          new THREE.MeshStandardMaterial({ color: 0xf43f5e })
+        );
+        propCipher.position.set(0.35, 3.35, 0);
+        fireplaceGroup.add(propCipher);
+        registerInteractable(propCipher, 'take_alcove_cipher', () => 'Take Harmonic Phase Cipher [E]');
+
+        const paintingPivot = new THREE.Group();
+        paintingPivot.position.set(0.28, 4.1, 0);
+        const paintingFrame = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.35, 1.85), matBrass);
+        paintingFrame.position.set(0, -0.68, 0);
+        const paintingCanvas = new THREE.Mesh(
+          new THREE.BoxGeometry(0.12, 1.15, 1.65),
+          new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 })
+        );
+        paintingCanvas.position.set(0, -0.68, 0);
+        paintingPivot.add(paintingFrame, paintingCanvas);
+        fireplaceGroup.add(paintingPivot);
+        registerInteractable(paintingCanvas, 'painting_tilt', () =>
+          state.hinges.paintingTilt.open ? 'Lower Oil Painting Back Against Wall [E]' : 'Tilt Heavy Oil Painting Outward [E]'
+        );
+
+        const emberLight = new THREE.PointLight(0xea580c, 1.1, 6.5);
+        emberLight.position.set(-0.65, 0.55, 0);
+        fireplaceGroup.add(emberLight);
+
+        // 8. FLOOR-TO-CEILING BOOKSHELVES (East Wall, x = 8.4, z = -0.3)
+        const shelfGroup = new THREE.Group();
+        shelfGroup.position.set(8.4, 0, -0.3);
+        scene.add(shelfGroup);
+        addCollider(8.4, -0.3, 0.58, 1.35);
+
+        const shelfCase = new THREE.Mesh(new THREE.BoxGeometry(0.75, 3.8, 2.5), matWalnut);
+        shelfCase.position.set(0, 1.9, 0);
+        shelfGroup.add(shelfCase);
+
+        const bookColors = [0x7f1d1d, 0x14532d, 0x1e3a8a, 0x78350f, 0x3f3f46];
+        [0.7, 1.45, 2.2, 2.95].forEach((sy, rIdx) => {
+          for (let bz = -1.0; bz <= 1.0; bz += 0.22) {
+            const book = new THREE.Mesh(
+              new THREE.BoxGeometry(0.38, 0.42, 0.16),
+              new THREE.MeshStandardMaterial({ color: bookColors[(rIdx + Math.floor((bz + 1) * 5)) % bookColors.length] })
+            );
+            book.position.set(-0.22, sy, bz);
+            shelfGroup.add(book);
+          }
+        });
+        registerInteractable(shelfCase, 'bookshelf', () => 'Search Floor-to-Ceiling Library Bookshelves [E]');
+
+        // 9. APOTHECARY SIDEBOARD CABINET WITH HINGED DOORS & PULL-OUT DRAWER (East Wall, x = 8.3, z = 2.6)
+        const cabinetGroup = new THREE.Group();
+        cabinetGroup.position.set(8.3, 0, 2.6);
+        scene.add(cabinetGroup);
+        addCollider(8.3, 2.6, 0.65, 1.05);
+
+        const cabBack = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.35, 1.9), matWalnut);
+        cabBack.position.set(0.45, 0.675, 0);
+        const cabTop = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.1, 2.05), matMahogany);
+        cabTop.position.set(0, 1.38, 0);
+        const cabBot = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.12, 1.96), matWalnut);
+        cabBot.position.set(0, 0.06, 0);
+        const cabSideN = new THREE.Mesh(new THREE.BoxGeometry(0.96, 1.32, 0.1), matMahogany);
+        cabSideN.position.set(0, 0.68, -0.92);
+        const cabSideS = new THREE.Mesh(new THREE.BoxGeometry(0.96, 1.32, 0.1), matMahogany);
+        cabSideS.position.set(0, 0.68, 0.92);
+        cabinetGroup.add(cabBack, cabTop, cabBot, cabSideN, cabSideS);
+
+        // Pull-Out Top Drawer containing Bell-Keeper's Field Diary
+        const drawerGroup = new THREE.Group();
+        drawerGroup.position.set(0, 1.15, 0);
+        const drawerBox = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.22, 1.72), matOak);
+        const drawerHandle = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 10), matBrass);
+        drawerHandle.position.set(-0.48, 0, 0);
+        const propDiary = new THREE.Mesh(
+          new THREE.BoxGeometry(0.28, 0.06, 0.34),
+          new THREE.MeshStandardMaterial({ color: 0xa855f7 })
+        );
+        propDiary.position.set(-0.05, 0.12, 0.25);
+        drawerGroup.add(drawerBox, drawerHandle, propDiary);
+        cabinetGroup.add(drawerGroup);
+        registerInteractable(drawerBox, 'cabinet_drawer', () =>
+          state.hinges.cabinetDrawer.open ? 'Push Sideboard Drawer Shut [E]' : 'Pull Open Sideboard Top Drawer [E]'
+        );
+        registerInteractable(propDiary, 'take_drawer_diary', () => 'Take Bell-Keeper’s Field Diary [E]');
+
+        // Mayor's Unsent Telegram inside lower cabinet
+        const propTelegram = new THREE.Mesh(
+          new THREE.BoxGeometry(0.32, 0.03, 0.24),
+          new THREE.MeshStandardMaterial({ color: 0xfecdd3 })
+        );
+        propTelegram.position.set(-0.05, 0.16, 0.2);
+        cabinetGroup.add(propTelegram);
+        registerInteractable(propTelegram, 'take_telegram', () => 'Take Mayor’s Unsent Telegram [E]');
+
+        const cabDoorL = createHingedDoor(0.86, 0.92, 0.07, matMahogany, 'left');
+        cabDoorL.pivot.rotation.y = Math.PI / 2;
+        cabDoorL.pivot.position.set(-0.48, 0.56, 0.87);
+        cabinetGroup.add(cabDoorL.pivot);
+        registerInteractable(cabDoorL.slab, 'cabinet_doors', () =>
+          state.hinges.cabinetLeft.open ? 'Close Sideboard Cabinet Doors [E]' : 'Open Sideboard Cabinet Doors [E]'
+        );
+
+        const cabDoorR = createHingedDoor(0.86, 0.92, 0.07, matMahogany, 'right');
+        cabDoorR.pivot.rotation.y = Math.PI / 2;
+        cabDoorR.pivot.position.set(-0.48, 0.56, -0.87);
+        cabinetGroup.add(cabDoorR.pivot);
+        registerInteractable(cabDoorR.slab, 'cabinet_doors', () =>
+          state.hinges.cabinetRight.open ? 'Close Sideboard Cabinet Doors [E]' : 'Open Sideboard Cabinet Doors [E]'
+        );
+
+        // 10. SHORTWAVE RADIO CONSOLE (East Wall, x = 8.2, z = 5.4)
+        const radioTable = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.88, 1.5), matWalnut);
+        radioTable.position.set(8.2, 0.44, 5.4);
+        scene.add(radioTable);
+        addCollider(8.2, 5.4, 0.65, 0.85);
+
+        const radioBox = new THREE.Mesh(
+          new THREE.BoxGeometry(0.48, 0.4, 0.72),
+          new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.38, metalness: 0.55 })
+        );
+        radioBox.position.set(8.15, 1.08, 5.4);
+        scene.add(radioBox);
+        registerInteractable(radioBox, 'radio', () => 'Tune Shortwave Radio Transceiver [E]');
+
+        // 11. ROTATING BRASS GLOBE (North-East Corner, x = 6.5, z = -7.3)
+        const globeGroup = new THREE.Group();
+        globeGroup.position.set(6.5, 0, -7.3);
+        scene.add(globeGroup);
+        addCollider(6.5, -7.3, 0.65, 0.65);
+
+        const globeStand = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.9, 16), matMahogany);
+        globeStand.position.y = 0.45;
+        const globeSphere = new THREE.Mesh(
+          new THREE.SphereGeometry(0.32, 20, 20),
+          new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.4, metalness: 0.25 })
+        );
+        globeSphere.position.y = 1.18;
+        const globeRing = new THREE.Mesh(new THREE.TorusGeometry(0.37, 0.02, 8, 24), matBrass);
+        globeRing.position.y = 1.18;
+        globeRing.rotation.z = 0.4;
+        globeGroup.add(globeStand, globeSphere, globeRing);
+        registerInteractable(globeSphere, 'globe', () => 'Inspect Rotating Celestial Globe & Star Charts [E]');
+
+        // 12. REINFORCED IRON SAFE (South-West Corner, x = -4.8, z = 8.1) — Unlockable with Lockpick Kit ($90)
+        const safeGroup = new THREE.Group();
+        safeGroup.position.set(-4.8, 0, 8.1);
+        scene.add(safeGroup);
+        addCollider(-4.8, 8.1, 0.55, 0.55);
+
+        const safeBox = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.1, 0.85), matIron);
+        safeBox.position.set(0, 0.55, 0);
+        safeGroup.add(safeBox);
+
+        const propDossier = new THREE.Mesh(
+          new THREE.BoxGeometry(0.35, 0.08, 0.42),
+          new THREE.MeshStandardMaterial({ color: 0xeab308 })
+        );
+        propDossier.position.set(0, 0.32, 0);
+        safeGroup.add(propDossier);
+        registerInteractable(propDossier, 'take_safe_manifest', () => 'Take Director’s Sealed Dossier [E]');
+
+        const safeDoorPivot = new THREE.Group();
+        safeDoorPivot.position.set(-0.45, 0.55, -0.43);
+        const safeDoorSlab = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.02, 0.06), matIron);
+        safeDoorSlab.position.set(0.45, 0, 0);
+        const safeWheel = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.02, 8, 16), matBrass);
+        safeWheel.position.set(0.65, 0, -0.05);
+        safeDoorPivot.add(safeDoorSlab, safeWheel);
+        safeGroup.add(safeDoorPivot);
+        registerInteractable(safeDoorSlab, 'safe_door', () =>
+          state.hinges.safeDoor.open ? 'Close Reinforced Iron Safe [E]' : 'Pick Lock / Open Reinforced Iron Safe [E]'
+        );
+
+        // 13. CHAINED MAHOGANY TRUNK (South-East Corner, x = 5.4, z = 7.8) — Unlockable with Lockpick Kit ($90)
+        const chestGroup = new THREE.Group();
+        chestGroup.position.set(5.4, 0, 7.8);
+        scene.add(chestGroup);
+        addCollider(5.4, 7.8, 0.85, 0.55);
+
+        const chestBase = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.58, 0.85), matMahogany);
+        chestBase.position.set(0, 0.29, 0);
+        chestGroup.add(chestBase);
+
+        const propCrystal = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.14),
+          new THREE.MeshStandardMaterial({ color: 0x2dd4bf, emissive: 0x0d9488, emissiveIntensity: 0.6 })
+        );
+        propCrystal.position.set(0, 0.52, 0);
+        chestGroup.add(propCrystal);
+        registerInteractable(propCrystal, 'take_chest_crystal', () => 'Take Quartz Phase Capacitor [E]');
+
+        const chestLidPivot = new THREE.Group();
+        chestLidPivot.position.set(0, 0.58, 0.42);
+        const chestLidMesh = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.16, 0.88), matOak);
+        chestLidMesh.position.set(0, 0.08, -0.42);
+        chestLidPivot.add(chestLidMesh);
+        chestGroup.add(chestLidPivot);
+        registerInteractable(chestLidMesh, 'chest_lid', () =>
+          state.hinges.chestLid.open ? 'Close Mahogany Trunk [E]' : 'Pick Lock / Open Mahogany Trunk [E]'
+        );
+
+        // 14. BRASS PNEUMATIC SUPPLY CHUTE (North-West Wall, x = -4.2, z = -8.7)
+        const chuteGroup = new THREE.Group();
+        chuteGroup.position.set(-4.2, 0, -8.7);
+        scene.add(chuteGroup);
+        addCollider(-4.2, -8.7, 0.5, 0.45);
+
+        const chutePipe = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 3.6, 16), matBrass);
+        chutePipe.position.set(0, 2.2, 0);
+        const chuteBox = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.72, 0.48), matMahogany);
+        chuteBox.position.set(0, 1.35, 0.08);
+        chuteGroup.add(chutePipe, chuteBox);
+        registerInteractable(chuteBox, 'supply_chute', () => 'Brass Pneumatic Supply Chute — Spend Investigation Funds ($) [E]');
+
+        // =====================================================================
+        // 10. LIGHTING & 3D HORROR ENTITIES
+        // =====================================================================
+        const ambientLight = new THREE.AmbientLight(0x475569, 0.72);
+        scene.add(ambientLight);
+
+        const moonLight = new THREE.DirectionalLight(0x93c5fd, 1.05);
+        moonLight.position.set(0, 8, -15);
+        scene.add(moonLight);
+
+        const flashlight = new THREE.SpotLight(0xfff3d1, 0, 26, Math.PI / 5.2, 0.45, 1.1);
+        camera.add(flashlight);
+        camera.add(flashlight.target);
+        flashlight.target.position.set(0, 0, -5);
+        scene.add(camera);
+
+        const shadowMat = new THREE.MeshStandardMaterial({ color: 0x030406, roughness: 0.95 });
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+
+        // Entity 1: Window Watcher
+        const windowEntity = new THREE.Group();
+        const wTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.38, 2.35, 12), shadowMat);
+        wTorso.position.y = 1.18;
+        const wHead = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), shadowMat);
+        wHead.position.y = 2.52;
+        const wEyeL = new THREE.Mesh(new THREE.SphereGeometry(0.035), eyeMat);
+        wEyeL.position.set(-0.08, 2.54, 0.21);
+        const wEyeR = new THREE.Mesh(new THREE.SphereGeometry(0.035), eyeMat);
+        wEyeR.position.set(0.08, 2.54, 0.21);
+        windowEntity.add(wTorso, wHead, wEyeL, wEyeR);
+        windowEntity.position.set(0.8, 0.1, -10.2);
+        windowEntity.visible = false;
+        scene.add(windowEntity);
+
+        // Entity 2: Wardrobe Lurker
+        const wardrobeEntity = new THREE.Group();
+        const lHead = new THREE.Mesh(new THREE.SphereGeometry(0.23, 12, 12), shadowMat);
+        lHead.position.set(0.18, 1.85, 0);
+        const lEye1 = new THREE.Mesh(new THREE.SphereGeometry(0.032), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+        lEye1.position.set(0.39, 1.88, -0.07);
+        const lEye2 = new THREE.Mesh(new THREE.SphereGeometry(0.032), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+        lEye2.position.set(0.39, 1.88, 0.07);
+        wardrobeEntity.add(lHead, lEye1, lEye2);
+        wardrobeEntity.visible = false;
+        wardrobeGroup.add(wardrobeEntity);
+
+        // Entity 3: Phase Phantom
+        const phantomMat = new THREE.MeshStandardMaterial({
+          color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.65, transparent: true, opacity: 0.42
+        });
+        const phantomEntity = new THREE.Group();
+        const pBody = new THREE.Mesh(new THREE.ConeGeometry(0.45, 2.15, 14), phantomMat);
+        pBody.position.y = 1.08;
+        const pHead = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), phantomMat);
+        pHead.position.y = 2.28;
+        phantomEntity.add(pBody, pHead);
+        phantomEntity.position.set(2.5, 0, -2.5);
+        phantomEntity.visible = false;
+        scene.add(phantomEntity);
+
+        // Dust Motes
+        const dustCount = 260;
+        const dustGeo = new THREE.BufferGeometry();
+        const dustPos = new Float32Array(dustCount * 3);
+        for (let i = 0; i < dustCount * 3; i += 3) {
+          dustPos[i] = (Math.random() - 0.5) * 16;
+          dustPos[i + 1] = Math.random() * 5.0;
+          dustPos[i + 2] = (Math.random() - 0.5) * 16;
+        }
+        dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+        const dustParticles = new THREE.Points(
+          dustGeo,
+          new THREE.PointsMaterial({ color: 0xd6d3d1, size: 0.035, transparent: true, opacity: 0.35 })
+        );
+        scene.add(dustParticles);
+
+        // =====================================================================
+        // 11. UI REFERENCES & HINGE ANIMATIONS
+        // =====================================================================
+        const ui = {
+          titleScreen: document.getElementById('title-screen'),
+          hudLayer: document.getElementById('hud-layer'),
+          crosshair: document.getElementById('crosshair'),
+          phase: document.getElementById('hud-phase'),
+          clock: document.getElementById('hud-clock'),
+          survived: document.getElementById('hud-survived'),
+          funds: document.getElementById('hud-funds'),
+          batteryBar: document.getElementById('hud-battery-bar'),
+          batteryText: document.getElementById('hud-battery-text'),
+          sanityBar: document.getElementById('hud-sanity-bar'),
+          sanityText: document.getElementById('hud-sanity-text'),
+          artifactCount: document.getElementById('hud-artifact-count'),
+          alertBanner: document.getElementById('alert-banner'),
+          btnEndDay: document.getElementById('btn-end-day'),
+          hudNextNight: document.getElementById('hud-next-night'),
+          btnActivateAnchor: document.getElementById('btn-activate-anchor'),
+          interactPrompt: document.getElementById('interact-prompt'),
+          toastBox: document.getElementById('toast-box'),
+          hidingOverlay: document.getElementById('hiding-overlay'),
+          breathBar: document.getElementById('breath-bar'),
+          knockModal: document.getElementById('knock-modal'),
+          shopModal: document.getElementById('shop-modal'),
+          deskModal: document.getElementById('desk-modal'),
+          deskSlotsGrid: document.getElementById('desk-slots-grid'),
+          modalPlacedCount: document.getElementById('modal-placed-count'),
+          vignette: document.getElementById('vignette'),
+          jumpscare: document.getElementById('jumpscare-overlay'),
+          endingScreen: document.getElementById('ending-screen')
+        };
+
+        let toastTimeout = null;
+        function showToast(msg, duration = 4200) {
+          ui.toastBox.textContent = msg;
+          ui.toastBox.classList.remove('hidden');
+          clearTimeout(toastTimeout);
+          toastTimeout = setTimeout(() => ui.toastBox.classList.add('hidden'), duration);
+        }
+
+        function showAlert(msg) {
+          ui.alertBanner.textContent = msg;
+          ui.alertBanner.classList.remove('hidden');
+        }
+
+        function hideAlert() {
+          ui.alertBanner.classList.add('hidden');
+        }
+
+        function setHingeOpen(key, openState, targetVal) {
+          state.hinges[key].open = openState;
+          state.hinges[key].target = openState ? targetVal : 0;
+        }
+
+        function toggleWardrobeDoors(forceState = null) {
+          const next = forceState !== null ? forceState : !state.hinges.wardrobeLeft.open;
+          setHingeOpen('wardrobeLeft', next, -1.65);
+          setHingeOpen('wardrobeRight', next, 1.65);
+          sfx.playDoorHinge(next);
+        }
+
+        function toggleEntryDoors(forceState = null) {
+          const next = forceState !== null ? forceState : !state.hinges.entryLeft.open;
+          setHingeOpen('entryLeft', next, -1.4);
+          setHingeOpen('entryRight', next, 1.4);
+          sfx.playDoorHinge(next);
+        }
+
+        function toggleCabinetDoors(forceState = null) {
+          const next = forceState !== null ? forceState : !state.hinges.cabinetLeft.open;
+          setHingeOpen('cabinetLeft', next, -1.55);
+          setHingeOpen('cabinetRight', next, 1.55);
+          sfx.playDoorHinge(next);
+        }
+
+        function updateHinges(dt) {
+          const lerpSpeed = Math.min(1, 6.8 * dt);
+          Object.values(state.hinges).forEach(h => {
+            h.current += (h.target - h.current) * lerpSpeed;
+          });
+
+          entryDoorL.pivot.rotation.y = state.hinges.entryLeft.current;
+          entryDoorR.pivot.rotation.y = state.hinges.entryRight.current;
+
+          wDoorL.pivot.rotation.y = -Math.PI / 2 + state.hinges.wardrobeLeft.current;
+          wDoorR.pivot.rotation.y = -Math.PI / 2 + state.hinges.wardrobeRight.current;
+          falsePanelMesh.position.z = state.hinges.falsePanel.current;
+
+          linenDoor.pivot.rotation.y = -Math.PI / 2 + state.hinges.linenDoor.current;
+
+          cabDoorL.pivot.rotation.y = Math.PI / 2 + state.hinges.cabinetLeft.current;
+          cabDoorR.pivot.rotation.y = Math.PI / 2 + state.hinges.cabinetRight.current;
+          drawerGroup.position.x = -state.hinges.cabinetDrawer.current;
+
+          clockDoorPivot.rotation.y = state.hinges.clockDoor.current;
+          paintingPivot.rotation.z = state.hinges.paintingTilt.current;
+          safeDoorPivot.rotation.y = state.hinges.safeDoor.current;
+          chestLidPivot.rotation.x = state.hinges.chestLid.current;
+          hoseDoorPivot.rotation.y = state.hinges.hoseDoor.current;
+        }
+
+        // =====================================================================
+        // 12. GAMEPLAY LOOP, NEIGHBOR KNOCKING & SUPPLY CHUTE
+        // =====================================================================
+        function startGame() {
+          sfx.init();
+          sfx.playClick();
+          state.day = 1;
+          state.nightsSurvived = 0;
+          state.ap = state.maxAp;
+          state.funds = 40;
+          state.battery = 100;
+          state.sanity = 100;
+          state.foundArtifacts = [];
+          state.placedArtifacts = [];
+          state.mysterySolved = false;
+          state.hasLockpick = false;
+          state.hasHalogen = false;
+          state.doorBarricaded = false;
+
+          Object.keys(state.hinges).forEach(k => setHingeOpen(k, false, 0));
+          Object.values(NEIGHBOR_DOORS).forEach(d => { d.knockedCount = 0; });
+
+          barricadeBar.visible = false;
+          [propFork, propCoatNote, propScroll, propRxLog, propTelegram, propDiary, propCoil, propCipher, propDossier, propCrystal, propCoupler].forEach(p => {
+            p.visible = true;
+          });
+
+          anchorRing.material.emissive.setHex(0x000000);
+          Object.values(deskArtifactMeshes).forEach(m => { m.visible = false; });
+
+          camera.position.set(0, 1.72, 5.2);
+          state.yaw = 0;
+          state.pitch = -0.05;
+
+          ui.titleScreen.classList.add('hidden');
+          ui.endingScreen.classList.add('hidden');
+          ui.hudLayer.classList.remove('hidden');
+          ui.crosshair.classList.remove('hidden');
+
+          enterDay();
+          requestPointerLockSafe();
+        }
+
+        function enterDay() {
+          state.phase = 'DAY';
+          state.ap = state.maxAp;
+          state.flashlightOn = false;
+          state.flashlightFlare = false;
+          state.isHiding = false;
+          resetAllThreats();
+
+          sfx.startAmbience(false);
+
+          ambientLight.intensity = 0.76;
+          moonLight.color.setHex(0xcbd5e1);
+          moonLight.intensity = 1.2;
+          deskLampLight.intensity = 1.65;
+          scene.fog.density = 0.022;
+
+          ui.phase.textContent = `DAY ${state.day}`;
+          ui.phase.className = 'px-2.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 font-serif-horror font-bold text-xs sm:text-sm';
+          ui.clock.textContent = `AP: ${state.ap} / ${state.maxAp}`;
+          ui.btnEndDay.classList.remove('hidden');
+          ui.hudNextNight.textContent = state.day;
+          ui.hidingOverlay.classList.add('hidden');
+          hideAlert();
+
+          if (state.mysterySolved) {
+            ui.btnActivateAnchor.classList.remove('hidden');
+          }
+
+          updateHUD();
+          showToast(
+            state.day === 1
+              ? 'Day 1: Open closets, drawers & safes [E], or step out the oak doors into the 4th-Floor Corridor to knock on neighbor doors!'
+              : `Morning of Day ${state.day} (${state.nightsSurvived} Nights Survived): Action Points refreshed!`,
+            5000
+          );
+        }
+
+        function enterNight() {
+          sfx.playClick();
+          // Pull player back inside Room 404 if they were in the corridor
+          if (camera.position.z > 8.6) {
+            camera.position.set(0, 1.72, 6.2);
+          }
+          toggleEntryDoors(false);
+
+          state.phase = 'NIGHT';
+          state.nightElapsed = 0;
+          state.nightDuration = Math.min(75, 36 + state.day * 5);
+          state.spawnCooldown = Math.max(1.5, 4.2 - state.day * 0.42);
+          state.isHiding = false;
+          state.breathMeter = 15;
+          resetAllThreats();
+
+          sfx.startAmbience(true);
+
+          ambientLight.intensity = 0.14;
+          moonLight.color.setHex(0x3b5998);
+          moonLight.intensity = 0.35;
+          deskLampLight.intensity = 0.75;
+          scene.fog.density = 0.044;
+
+          ui.phase.textContent = `NIGHT ${state.day}`;
+          ui.phase.className = 'px-2.5 py-0.5 rounded-md bg-red-500/25 border border-red-500/50 text-red-300 font-serif-horror font-bold text-xs sm:text-sm';
+          ui.clock.textContent = '12:00 AM';
+          ui.btnEndDay.classList.add('hidden');
+
+          updateHUD();
+          showToast(`Night ${state.day} has begun! Survive until 6:00 AM!`, 4000);
+          requestPointerLockSafe();
+        }
+
+        function resetAllThreats() {
+          Object.keys(state.threats).forEach(k => {
+            state.threats[k].active = false;
+            state.threats[k].progress = 0;
+          });
+          windowEntity.visible = false;
+          wardrobeEntity.visible = false;
+          phantomEntity.visible = false;
+          hideAlert();
+        }
+
+        let currentTarget = null;
+
+        function discoverArtifact(artId) {
+          const art = ARTIFACTS.find(a => a.id === artId);
+          if (!art) return false;
+          if (!state.foundArtifacts.includes(artId)) {
+            state.foundArtifacts.push(artId);
+            sfx.playClick(660);
+            showToast(`🔎 Recovered "${art.name}" (${state.foundArtifacts.length}/20)! Bring it to your Central Investigator’s Desk.`);
+            updateHUD();
+            return true;
+          }
+          return false;
+        }
+
+        function spendAP(amount = 1) {
+          if (state.ap < amount) {
+            showToast('No Action Points left today. Click "Lights Out" at the top to survive the night!');
+            return false;
+          }
+          state.ap -= amount;
+          updateHUD();
+          return true;
+        }
+
+        function knockNeighborDoor(roomNum) {
+          if (state.phase !== 'DAY') {
+            showToast('The corridor doors are deadbolted at night.');
+            return;
+          }
+          const info = NEIGHBOR_DOORS[roomNum];
+          if (!info) return;
+          if (!spendAP(1)) return;
+
+          sfx.playKnock();
+          exitPointerLockSafe();
+
+          const roomTag = document.getElementById('knock-room-tag');
+          const titleEl = document.getElementById('knock-title');
+          const descEl = document.getElementById('knock-desc');
+          const rewardBox = document.getElementById('knock-reward-box');
+
+          roomTag.textContent = info.room;
+          rewardBox.classList.remove('hidden');
+
+          // Determine if monster or friendly survivor
+          let isMonster = !info.friendly;
+          if (info.friendly === 'random') {
+            isMonster = Math.random() < 0.48;
+          }
+
+          if (isMonster) {
+            setTimeout(() => sfx.playScare(), 350);
+            document.body.classList.add('shake-screen');
+            setTimeout(() => document.body.classList.remove('shake-screen'), 450);
+
+            const dmg = Math.abs(info.sanityDelta || 22);
+            state.sanity = Math.max(5, state.sanity - dmg);
+            titleEl.textContent = `⚠️ MONSTER BEHIND DOOR ${roomNum}!`;
+            titleEl.className = 'font-serif-horror text-2xl font-bold text-red-400';
+            descEl.textContent = info.friendly === 'random'
+              ? `The mail slot flies open! A hollow-eyed Phase Mimic snaps at your fingers and blasts 404.8 Hz static into the hallway!`
+              : info.desc;
+            rewardBox.className = 'p-3.5 rounded-xl bg-red-950/60 border border-red-500/50 text-red-200 text-xs font-typewriter';
+            rewardBox.textContent = `⚠️ Mimic Ambush! Lost -${dmg}% Sanity!`;
+          } else {
+            setTimeout(() => sfx.playCoin(), 350);
+            const payout = info.knockedCount === 0 ? info.funds : Math.max(25, Math.floor(info.funds * 0.5));
+            info.knockedCount += 1;
+            state.funds += payout;
+            state.sanity = Math.min(100, state.sanity + (info.sanityDelta || 8));
+
+            titleEl.textContent = info.title;
+            titleEl.className = 'font-serif-horror text-2xl font-bold text-emerald-300';
+            descEl.textContent = info.knockedCount === 1
+              ? info.desc
+              : `"Stay safe out there, investigator! Here is another $${payout} from my emergency stash."`;
+
+            let extraText = `💵 Received +$${payout} Investigation Funds & +${info.sanityDelta || 8}% Sanity!`;
+            if (info.artifactId && !state.foundArtifacts.includes(info.artifactId)) {
+              discoverArtifact(info.artifactId);
+              const art = ARTIFACTS.find(a => a.id === info.artifactId);
+              extraText += ` Also received Artifact: "${art.name}"!`;
+            }
+            rewardBox.className = 'p-3.5 rounded-xl bg-emerald-950/60 border border-emerald-500/45 text-emerald-200 text-xs font-typewriter';
+            rewardBox.textContent = extraText;
+          }
+
+          updateHUD();
+          ui.knockModal.classList.remove('hidden');
+        }
+
+        function interactWith(id) {
+          if (!id) return;
+
+          // Neighbor Corridor Doors
+          if (id.startsWith('knock_')) {
+            knockNeighborDoor(id.replace('knock_', ''));
+            return;
+          }
+
+          // Supply Chute Shop
+          if (id === 'supply_chute') {
+            openShopModal();
+            return;
+          }
+
+          // Hinged Doors, Closets, Drawers, Painting, Safe, Chest & Hose Box
+          if (id === 'wardrobe_doors') {
+            if (state.phase === 'NIGHT' && state.threats.wardrobe.active) {
+              state.threats.wardrobe.progress = 0;
+              state.threats.wardrobe.active = false;
+              wardrobeEntity.visible = false;
+              toggleWardrobeDoors(false);
+              hideAlert();
+              showToast('You slammed the mahogany wardrobe doors shut against the lurker!');
+              return;
+            }
+            toggleWardrobeDoors();
+            return;
+          }
+          if (id === 'false_panel') {
+            const next = !state.hinges.falsePanel.open;
+            setHingeOpen('falsePanel', next, 0.72);
+            sfx.playDoorHinge(next);
+            return;
+          }
+          if (id === 'cabinet_doors') {
+            toggleCabinetDoors();
+            return;
+          }
+          if (id === 'cabinet_drawer') {
+            const next = !state.hinges.cabinetDrawer.open;
+            setHingeOpen('cabinetDrawer', next, 0.45);
+            sfx.playDoorHinge(next);
+            return;
+          }
+          if (id === 'painting_tilt') {
+            const next = !state.hinges.paintingTilt.open;
+            setHingeOpen('paintingTilt', next, 0.55);
+            sfx.playDoorHinge(next);
+            return;
+          }
+          if (id === 'hose_door') {
+            const next = !state.hinges.hoseDoor.open;
+            setHingeOpen('hoseDoor', next, -1.55);
+            sfx.playDoorHinge(next);
+            return;
+          }
+          if (id === 'linen_door') {
+            if (!state.hinges.linenDoor.open && !state.foundArtifacts.includes('key') && state.day < 2) {
+              sfx.playClick(200);
+              showToast('The Linen Closet is locked. Search under the Four-Poster Canopy Bed for the Hollow Skeleton Key!');
+              return;
+            }
+            const next = !state.hinges.linenDoor.open;
+            setHingeOpen('linenDoor', next, -1.65);
+            sfx.playDoorHinge(next);
+            return;
+          }
+          if (id === 'clock_door') {
+            if (!state.hinges.clockDoor.open && !state.foundArtifacts.includes('key') && state.day < 2) {
+              sfx.playClick(200);
+              showToast('The Grandfather Clock glass case is locked. Find the Hollow Skeleton Key under the bed!');
+              return;
+            }
+            const next = !state.hinges.clockDoor.open;
+            setHingeOpen('clockDoor', next, -1.55);
+            sfx.playDoorHinge(next);
+            return;
+          }
+          if (id === 'safe_door') {
+            if (!state.hinges.safeDoor.open && !state.hasLockpick) {
+              sfx.playClick(180);
+              showToast('The Reinforced Iron Safe requires a Master Lockpick Kit ($90) from the Brass Pneumatic Supply Chute!');
+              return;
+            }
+            const next = !state.hinges.safeDoor.open;
+            setHingeOpen('safeDoor', next, -1.65);
+            sfx.playDoorHinge(next);
+            return;
+          }
+          if (id === 'chest_lid') {
+            if (!state.hinges.chestLid.open && !state.hasLockpick) {
+              sfx.playClick(180);
+              showToast('The Chained Mahogany Trunk requires a Master Lockpick Kit ($90) from the Brass Pneumatic Supply Chute!');
+              return;
+            }
+            const next = !state.hinges.chestLid.open;
+            setHingeOpen('chestLid', next, 1.15);
+            sfx.playDoorHinge(next);
+            return;
+          }
+
+          // Direct Physical Artifact Pickups
+          if (id === 'take_fork') {
+            if (!state.hinges.wardrobeLeft.open) { showToast('Open the Mahogany Wardrobe doors first!'); return; }
+            if (discoverArtifact('fork')) propFork.visible = false;
+            return;
+          }
+          if (id === 'take_coat_note') {
+            if (!state.hinges.wardrobeLeft.open) { showToast('Open the Mahogany Wardrobe doors first!'); return; }
+            if (discoverArtifact('coat_note')) propCoatNote.visible = false;
+            return;
+          }
+          if (id === 'take_false_panel') {
+            if (!state.hinges.falsePanel.open) { showToast('Slide open the loose back panel inside the wardrobe first!'); return; }
+            if (discoverArtifact('false_panel')) propScroll.visible = false;
+            return;
+          }
+          if (id === 'take_prescription') {
+            if (!state.hinges.linenDoor.open) { showToast('Open the Linen Closet door first!'); return; }
+            if (discoverArtifact('prescription')) propRxLog.visible = false;
+            return;
+          }
+          if (id === 'take_telegram') {
+            if (!state.hinges.cabinetLeft.open) { showToast('Open the Sideboard Cabinet doors first!'); return; }
+            if (discoverArtifact('telegram')) propTelegram.visible = false;
+            return;
+          }
+          if (id === 'take_drawer_diary') {
+            if (!state.hinges.cabinetDrawer.open) { showToast('Pull open the Sideboard top drawer first!'); return; }
+            if (discoverArtifact('drawer_diary')) propDiary.visible = false;
+            return;
+          }
+          if (id === 'take_coil') {
+            if (!state.hinges.clockDoor.open) { showToast('Open the Grandfather Clock glass case first!'); return; }
+            if (discoverArtifact('coil')) propCoil.visible = false;
+            return;
+          }
+          if (id === 'take_alcove_cipher') {
+            if (!state.hinges.paintingTilt.open) { showToast('Tilt the oil painting above the fireplace outward first!'); return; }
+            if (discoverArtifact('alcove_cipher')) propCipher.visible = false;
+            return;
+          }
+          if (id === 'take_safe_manifest') {
+            if (!state.hinges.safeDoor.open) { showToast('Unlock and open the Reinforced Iron Safe first!'); return; }
+            if (discoverArtifact('safe_manifest')) propDossier.visible = false;
+            return;
+          }
+          if (id === 'take_chest_crystal') {
+            if (!state.hinges.chestLid.open) { showToast('Unlock and open the Mahogany Trunk first!'); return; }
+            if (discoverArtifact('chest_crystal')) propCrystal.visible = false;
+            return;
+          }
+          if (id === 'take_hose_valve') {
+            if (!state.hinges.hoseDoor.open) { showToast('Open the Corridor Fire-Hose Cabinet first!'); return; }
+            if (discoverArtifact('hose_valve')) propCoupler.visible = false;
+            return;
+          }
+
+          // Nighttime Actions
+          if (state.phase === 'NIGHT') {
+            if (id === 'entry_doors') {
+              if (state.threats.door.active) {
+                state.threats.door.progress = Math.max(0, state.threats.door.progress - 42);
+                sfx.playClick(260);
+                showToast('You braced your shoulder against the double oak entry doors!');
+                if (state.threats.door.progress <= 0) {
+                  state.threats.door.active = false;
+                  hideAlert();
+                  showToast('The frantic knocking from the corridor ceased.');
+                }
+              } else {
+                toggleEntryDoors();
+              }
+            } else if (id === 'radio') {
+              sfx.playStatic(0.7);
+              if (state.threats.phantom.active) {
+                state.threats.phantom.progress -= 58;
+                if (state.threats.phantom.progress <= 0) {
+                  state.threats.phantom.active = false;
+                  phantomEntity.visible = false;
+                  hideAlert();
+                  showToast('The 404.8 Hz radio pulse dispersed the Phase Phantom!');
+                } else {
+                  showToast('Static disrupts the phantom! Pulse the radio again!');
+                }
+              } else {
+                state.sanity = Math.min(100, state.sanity + 5);
+                showToast('Voices murmur across 404.8 Hz (+5% Sanity).');
+              }
+            } else if (id === 'bed') {
+              state.isHiding = true;
+              state.flashlightOn = false;
+              ui.hidingOverlay.classList.remove('hidden');
+              exitPointerLockSafe();
+            } else if (id === 'desk') {
+              if (state.mysterySolved) {
+                triggerEnding('TRUE');
+              } else {
+                state.battery = Math.min(100, state.battery + 18);
+                showToast('Recharged flashlight cells beside the desk banker’s lamp (+18% Battery).');
+              }
+            }
+            updateHUD();
+            return;
+          }
+
+          // Daytime Furniture Searches
+          if (state.phase === 'DAY') {
+            if (id === 'desk') {
+              openDeskModal();
+              return;
+            }
+            if (id === 'entry_doors') {
+              toggleEntryDoors();
+              return;
+            }
+            if (id === 'bookshelf') {
+              if (!spendAP(1)) return;
+              if (!discoverArtifact('ledger')) {
+                state.sanity = Math.min(100, state.sanity + 12);
+                showToast('You read through Oakhaven’s historical archives (+12% Sanity).');
+              }
+            } else if (id === 'fireplace') {
+              if (!spendAP(1)) return;
+              if (!discoverArtifact('watch')) {
+                state.funds += 15;
+                showToast('Found $15 in tarnished silver coins inside the fireplace ashbox (+$15)!');
+              }
+            } else if (id === 'window') {
+              if (!spendAP(1)) return;
+              if (!discoverArtifact('polaroid')) {
+                showToast('Oakhaven Square sits completely deserted beneath the streetlamp.');
+              }
+            } else if (id === 'bed') {
+              if (!spendAP(1)) return;
+              if (!discoverArtifact('key')) {
+                state.sanity = Math.min(100, state.sanity + 30);
+                showToast('You rested briefly on the four-poster canopy bed (+30% Sanity).');
+              }
+            } else if (id === 'telescope') {
+              if (!spendAP(1)) return;
+              if (!discoverArtifact('prism')) {
+                showToast('Through the brass telescope, the Observatory bell tower gleams silently in the distance.');
+              }
+            } else if (id === 'globe') {
+              if (!spendAP(1)) return;
+              if (!discoverArtifact('astrolabe')) {
+                showToast('The celestial globe is locked to the exact coordinates of Oakhaven.');
+              }
+            } else if (id === 'radio') {
+              if (!spendAP(1)) return;
+              sfx.playStatic(0.55);
+              if (!discoverArtifact('tape')) {
+                state.sanity = Math.min(100, state.sanity + 15);
+                showToast('Static whispers at 404.8 Hz (+15% Sanity).');
+              }
+            }
+            updateHUD();
+          }
+        }
+
+        // =====================================================================
+        // 13. SHOP MODAL & 20-ARTIFACT DESK EVIDENCE BOARD
+        // =====================================================================
+        function openShopModal() {
+          sfx.playClick();
+          exitPointerLockSafe();
+          renderShop();
+          ui.shopModal.classList.remove('hidden');
+        }
+
+        function closeShopModal() {
+          sfx.playClick();
+          ui.shopModal.classList.add('hidden');
+          requestPointerLockSafe();
+        }
+
+        function renderShop() {
+          document.getElementById('shop-funds-display').textContent = state.funds;
+          const list = document.getElementById('shop-items-list');
+          list.innerHTML = SHOP_ITEMS.map(item => {
+            const owned = item.ownedKey ? state[item.ownedKey] : false;
+            const canAfford = state.funds >= item.cost;
+            return `
+              <div class="p-3.5 rounded-xl bg-stone-900 border border-stone-800 flex items-center justify-between gap-3">
+                <div class="space-y-1">
+                  <div class="font-bold text-sm text-amber-200">${item.name}</div>
+                  <p class="text-xs text-stone-400">${item.desc}</p>
+                </div>
+                <button data-shop-id="${item.id}" ${owned || !canAfford ? 'disabled' : ''} class="btn-buy-item shrink-0 px-4 py-2 rounded-xl font-typewriter text-xs font-bold ${
+                  owned
+                    ? 'bg-emerald-900/50 text-emerald-300 border border-emerald-600/40 cursor-default'
+                    : canAfford
+                      ? 'bg-amber-600 hover:bg-amber-500 text-stone-950 cursor-pointer'
+                      : 'bg-stone-800 text-stone-500 cursor-not-allowed'
+                }">
+                  ${owned ? '✓ OWNED' : `BUY $${item.cost}`}
+                </button>
+              </div>
+            `;
+          }).join('');
+
+          document.querySelectorAll('.btn-buy-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const item = SHOP_ITEMS.find(i => i.id === btn.dataset.shopId);
+              if (!item || state.funds < item.cost) return;
+              state.funds -= item.cost;
+              sfx.playCoin();
+              if (item.id === 'lockpick') state.hasLockpick = true;
+              else if (item.id === 'halogen') state.hasHalogen = true;
+              else if (item.id === 'deadbolt') {
+                state.doorBarricaded = true;
+                barricadeBar.visible = true;
+              } else if (item.id === 'tonic') {
+                state.sanity = Math.min(100, state.sanity + 35);
+                state.battery = Math.min(100, state.battery + 45);
+              }
+              updateHUD();
+              renderShop();
+              showToast(`Pneumatic Chute delivered: ${item.name}!`);
+            });
+          });
+        }
+
+        function openDeskModal() {
+          sfx.playClick();
+          exitPointerLockSafe();
+          renderDeskSlots();
+          ui.deskModal.classList.remove('hidden');
+        }
+
+        function closeDeskModal() {
+          sfx.playClick();
+          ui.deskModal.classList.add('hidden');
+          requestPointerLockSafe();
+        }
+
+        function renderDeskSlots() {
+          ui.modalPlacedCount.textContent = state.placedArtifacts.length;
+          ui.deskSlotsGrid.innerHTML = ARTIFACTS.map((art, i) => {
+            const found = state.foundArtifacts.includes(art.id);
+            const placed = state.placedArtifacts.includes(art.id);
+
+            if (!found) {
+              return `
+                <div class="p-2.5 rounded-xl bg-black/10 border border-stone-700/25 opacity-75 space-y-1">
+                  <div class="font-typewriter text-xs font-bold text-stone-700">#${i + 1} UNDISCOVERED</div>
+                  <p class="text-[11px] text-stone-700">Hint: <strong>${art.location}</strong></p>
+                </div>
+              `;
+            }
+
+            if (!placed) {
+              return `
+                <div class="p-2.5 rounded-xl bg-amber-500/20 border border-amber-700/50 space-y-1.5">
+                  <div class="font-typewriter text-xs font-bold text-stone-900">📦 #${i + 1} ${art.name}</div>
+                  <button data-place-id="${art.id}" class="btn-place-artifact w-full py-1 rounded-lg bg-stone-900 hover:bg-stone-800 text-amber-200 font-typewriter text-xs font-bold cursor-pointer">
+                    Place on Desk Slot #${i + 1}
+                  </button>
+                </div>
+              `;
+            }
+
+            return `
+              <div class="p-2.5 rounded-xl bg-white/65 border border-stone-700/45 space-y-1 shadow-sm">
+                <div class="flex items-center justify-between font-typewriter text-xs font-bold text-emerald-950">
+                  <span>✓ #${i + 1} ${art.name}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-900/15">ON DESK</span>
+                </div>
+                <p class="text-[11px] text-stone-900 leading-snug">${art.clue}</p>
+              </div>
+            `;
+          }).join('');
+
+          document.querySelectorAll('.btn-place-artifact').forEach(btn => {
+            btn.addEventListener('click', () => {
+              placeSingleArtifact(btn.dataset.placeId);
+              renderDeskSlots();
+            });
+          });
+        }
+
+        function placeSingleArtifact(id) {
+          if (!state.placedArtifacts.includes(id)) {
+            state.placedArtifacts.push(id);
+            if (deskArtifactMeshes[id]) deskArtifactMeshes[id].visible = true;
+            sfx.playClick(620);
+            updateHUD();
+          }
+        }
+
+        document.getElementById('btn-place-all').addEventListener('click', () => {
+          state.foundArtifacts.forEach(id => placeSingleArtifact(id));
+          renderDeskSlots();
+        });
+
+        document.getElementById('btn-verify-theory').addEventListener('click', () => {
+          sfx.playClick();
+          const qWhere = document.getElementById('q-where').value;
+          const qCause = document.getElementById('q-cause').value;
+          const qSolution = document.getElementById('q-solution').value;
+          const msg = document.getElementById('deduction-msg');
+          const badge = document.getElementById('deduction-badge');
+
+          if (state.placedArtifacts.length < 14) {
+            msg.textContent = `Place at least 14 of the 20 artifacts onto your desk first (${state.placedArtifacts.length}/20 placed).`;
+            return;
+          }
+
+          if (qWhere === 'phased' && qCause === 'bell' && qSolution === 'anchor') {
+            state.mysterySolved = true;
+            anchorRing.material.emissive.setHex(0xf59e0b);
+            anchorRing.material.emissiveIntensity = 1.6;
+            badge.textContent = 'SOLVED — HARMONIC ANCHOR READY';
+            badge.className = 'font-typewriter text-xs font-bold px-2.5 py-0.5 rounded bg-emerald-800 text-emerald-100';
+            msg.className = 'text-xs font-typewriter font-bold text-emerald-900';
+            msg.textContent = 'Verified! Activate the Harmonic Anchor anytime for the True Ending, or keep surviving endless nights!';
+            ui.btnActivateAnchor.classList.remove('hidden');
+          } else {
+            msg.className = 'text-xs font-typewriter font-bold text-red-900';
+            msg.textContent = 'That conclusion contradicts the artifacts arranged on your desk. Review the clues.';
+          }
+        });
+
+        // =====================================================================
+        // 14. ENDLESS NIGHT SURVIVAL & THREAT AI
+        // =====================================================================
+        function spawnThreat() {
+          const types = ['window', 'door', 'wardrobe'];
+          if (state.day >= 2) types.push('phantom');
+
+          const candidates = types.filter(t => !state.threats[t].active);
+          if (candidates.length === 0) return;
+
+          const pick = candidates[Math.floor(Math.random() * candidates.length)];
+          state.threats[pick].active = true;
+          state.threats[pick].progress = 8;
+
+          if (pick === 'window') {
+            windowEntity.visible = true;
+            windowEntity.position.x = (Math.random() - 0.5) * 4.2;
+            sfx.playDoorHinge(true);
+            showAlert('⚠️ A shadow figure appeared outside the bay windows! Aim your flashlight at it!');
+          } else if (pick === 'door') {
+            sfx.playKnock();
+            showAlert('⚠️ Corridor Mimics are pounding on the double oak entry doors! Brace them [E]!');
+          } else if (pick === 'wardrobe') {
+            wardrobeEntity.visible = true;
+            sfx.playDoorHinge(true);
+            showAlert('⚠️ Something inside the Mahogany Wardrobe is pushing the doors open! Shine light on it or slam shut [E]!');
+          } else if (pick === 'phantom') {
+            phantomEntity.visible = true;
+            phantomEntity.position.set((Math.random() - 0.5) * 7, 0, (Math.random() - 0.5) * 7);
+            sfx.playStatic(0.8);
+            showAlert('⚠️ A Phase Phantom manifested inside the suite! Pulse the Shortwave Radio [E] or hide under the bed!');
+          }
+        }
+
+        function updateNight(dt) {
+          state.nightElapsed += dt;
+          const pct = Math.min(1, state.nightElapsed / state.nightDuration);
+          const minsTotal = Math.floor(pct * 360);
+          const hr = Math.floor(minsTotal / 60);
+          const mn = minsTotal % 60;
+          ui.clock.textContent = `${hr === 0 ? 12 : hr}:${mn < 10 ? '0' + mn : mn} AM`;
+
+          if (pct >= 1) {
+            resetAllThreats();
+            state.nightsSurvived += 1;
+            state.day += 1;
+            state.funds += 25;
+            enterDay();
+            return;
+          }
+
+          if (state.flashlightOn && state.battery > 0 && !state.isHiding) {
+            const drain = (state.flashlightFlare ? 6.8 : 3.0) + state.day * 0.25;
+            state.battery = Math.max(0, state.battery - drain * dt);
+            const boost = state.hasHalogen ? 1.45 : 1.0;
+            flashlight.intensity = (state.flashlightFlare ? 4.8 : 2.5) * boost;
+            flashlight.angle = state.hasHalogen ? Math.PI / 4.2 : Math.PI / 5.2;
+            if (state.battery <= 0) state.flashlightOn = false;
+          } else {
+            flashlight.intensity = 0;
+          }
+
+          const distToDesk = Math.hypot(camera.position.x, camera.position.z);
+          if (distToDesk < 2.8 && !state.flashlightOn) {
+            state.battery = Math.min(100, state.battery + 6.5 * dt);
+          }
+
+          const activeCount = Object.values(state.threats).filter(t => t.active).length;
+          if (!state.flashlightOn && !state.isHiding) {
+            state.sanity = Math.max(0, state.sanity - (0.75 + state.day * 0.15) * dt);
+          }
+          if (activeCount > 0) {
+            state.sanity = Math.max(0, state.sanity - (1.6 + state.day * 0.28) * dt);
+          }
+
+          if (state.isHiding) {
+            const deltaBreath = state.holdingBreath ? 14 : -18;
+            state.breathMeter = Math.max(0, Math.min(100, state.breathMeter + deltaBreath * dt));
+            ui.breathBar.style.width = `${state.breathMeter}%`;
+            if (state.breathMeter >= 100) {
+              state.isHiding = false;
+              ui.hidingOverlay.classList.add('hidden');
+              state.sanity = Math.max(0, state.sanity - 15);
+              showToast('You gasped for air and had to crawl out from under the bed!');
+            }
+          }
+
+          if (state.sanity <= 0) {
+            triggerEnding('INSANE');
+            return;
+          }
+
+          state.spawnCooldown -= dt;
+          if (state.spawnCooldown <= 0) {
+            spawnThreat();
+            state.spawnCooldown = Math.max(2.2, (8.0 - state.day * 0.65) + Math.random() * 2.0);
+          }
+
+          const speedMult = 1 + (state.day - 1) * 0.18;
+          const beamPower = state.hasHalogen ? 1.45 : 1.0;
+          const forwardDir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+
+          // 1. Window Watcher
+          if (state.threats.window.active) {
+            const toWin = windowEntity.position.clone().sub(camera.position).normalize();
+            const lookingAtWin = state.flashlightOn && !state.isHiding && forwardDir.dot(toWin) > 0.85;
+            if (lookingAtWin) {
+              state.threats.window.progress -= (state.flashlightFlare ? 55 : 34) * beamPower * dt;
+              if (state.threats.window.progress <= 0) {
+                state.threats.window.active = false;
+                windowEntity.visible = false;
+                hideAlert();
+                showToast('Your flashlight drove the Window Watcher back into the fog.');
+              }
+            } else {
+              state.threats.window.progress += 8.8 * speedMult * dt;
+              if (state.threats.window.progress >= 100) {
+                triggerJumpscare('The Window Watcher shattered the bay glass and dragged you into the static.');
+              }
+            }
+          }
+
+          // 2. Entry Door Mimics
+          if (state.threats.door.active) {
+            const resist = state.doorBarricaded ? 0.52 : 1.0;
+            state.threats.door.progress += 8.8 * speedMult * resist * dt;
+            if (state.threats.door.progress >= 100) {
+              triggerJumpscare('The double oak entry doors burst inward as corridor mimics flooded Room 404.');
+            }
+          }
+
+          // 3. Wardrobe Lurker
+          if (state.threats.wardrobe.active) {
+            const openAmt = (state.threats.wardrobe.progress / 100) * 1.45;
+            state.hinges.wardrobeLeft.target = -openAmt;
+            state.hinges.wardrobeRight.target = openAmt;
+
+            const wWorld = new THREE.Vector3(-7.7, 1.7, -3.4);
+            const toWardrobe = wWorld.sub(camera.position).normalize();
+            const lookingAtWardrobe = state.flashlightOn && !state.isHiding && forwardDir.dot(toWardrobe) > 0.84;
+
+            if (lookingAtWardrobe) {
+              state.threats.wardrobe.progress -= 35 * beamPower * dt;
+              if (state.threats.wardrobe.progress <= 0) {
+                state.threats.wardrobe.active = false;
+                wardrobeEntity.visible = false;
+                toggleWardrobeDoors(false);
+                hideAlert();
+                showToast('Your beam forced the Wardrobe Lurker back and the doors snapped shut.');
+              }
+            } else {
+              state.threats.wardrobe.progress += 9.2 * speedMult * dt;
+              if (state.threats.wardrobe.progress >= 100) {
+                triggerJumpscare('The Wardrobe Lurker threw open the mahogany doors and lunged out.');
+              }
+            }
+          }
+
+          // 4. Phase Phantom
+          if (state.threats.phantom.active) {
+            phantomEntity.rotation.y += dt * 1.8;
+            if (state.isHiding && state.holdingBreath) {
+              state.threats.phantom.progress -= 35 * dt;
+              if (state.threats.phantom.progress <= 0) {
+                state.threats.phantom.active = false;
+                phantomEntity.visible = false;
+                hideAlert();
+                showToast('Holding your breath under the canopy bed, the Phase Phantom drifted away.');
+              }
+            } else if (!state.isHiding) {
+              const dirToPlayer = camera.position.clone().sub(phantomEntity.position);
+              dirToPlayer.y = 0;
+              if (dirToPlayer.length() > 1.2) {
+                dirToPlayer.normalize();
+                phantomEntity.position.addScaledVector(dirToPlayer, 0.82 * speedMult * dt);
+              }
+              state.threats.phantom.progress += 8.5 * speedMult * dt;
+              if (state.threats.phantom.progress >= 100) {
+                triggerJumpscare('The Phase Phantom engulfed you in blinding 404.8 Hz static.');
+              }
+            }
+          }
+
+          const maxThreat = Math.max(
+            state.threats.window.progress,
+            state.threats.door.progress,
+            state.threats.wardrobe.progress,
+            state.threats.phantom.progress
+          );
+          state.heartbeatTimer += dt;
+          const beatGap = Math.max(0.45, 1.35 - (maxThreat / 100) * 0.85);
+          if (state.heartbeatTimer >= beatGap) {
+            state.heartbeatTimer = 0;
+            if (maxThreat > 20 || state.sanity < 35) sfx.playHeartbeat(maxThreat / 100);
+          }
+
+          updateHUD();
+        }
+
+        function triggerJumpscare(reason) {
+          state.phase = 'ENDING';
+          sfx.stopAmbience();
+          sfx.playScare();
+          exitPointerLockSafe();
+          ui.jumpscare.classList.remove('hidden');
+          document.body.classList.add('shake-screen');
+
+          setTimeout(() => {
+            ui.jumpscare.classList.add('hidden');
+            document.body.classList.remove('shake-screen');
+            triggerEnding('CAUGHT', reason);
+          }, 950);
+        }
+
+        function triggerEnding(type, customDesc = '') {
+          state.phase = 'ENDING';
+          sfx.stopAmbience();
+          resetAllThreats();
+          exitPointerLockSafe();
+          ui.hidingOverlay.classList.add('hidden');
+          ui.deskModal.classList.add('hidden');
+          ui.knockModal.classList.add('hidden');
+          ui.shopModal.classList.add('hidden');
+
+          const badge = document.getElementById('ending-badge');
+          const title = document.getElementById('ending-title');
+          const desc = document.getElementById('ending-desc');
+          const stats = document.getElementById('ending-stats');
+
+          if (type === 'TRUE') {
+            badge.textContent = 'TRUE ENDING — OAKHAVEN RESTORED';
+            badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-typewriter uppercase tracking-widest bg-amber-500/20 text-amber-300 border border-amber-500/40';
+            title.textContent = 'ALL 412 SOULS RETURNED';
+            desc.textContent = 'Activating the Harmonic Anchor on your Investigator’s Desk emitted the inverse 404.8 Hz wave across the valley. Beyond the bay windows, warm golden lamps flicker back on across Oakhaven Square as all 412 townsfolk step out of the static and back into the light.';
+          } else if (type === 'INSANE') {
+            badge.textContent = 'MADNESS ENDING';
+            badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-typewriter uppercase tracking-widest bg-purple-950 text-purple-300 border border-purple-700/40';
+            title.textContent = 'LOST TO THE STATIC';
+            desc.textContent = 'Your composure collapsed in the dark, drifting out of phase to join the unseen crowd in the square.';
+          } else {
+            badge.textContent = 'ENDLESS SURVIVAL RECORD';
+            badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-typewriter uppercase tracking-widest bg-red-950 text-red-300 border border-red-700/40';
+            title.textContent = 'TAKEN BEFORE DAWN';
+            desc.textContent = customDesc || 'The entities inside Room 404 overwhelmed you before 6:00 AM.';
+          }
+
+          stats.textContent = `Nights Survived: ${state.nightsSurvived} | Artifacts Placed: ${state.placedArtifacts.length}/20 | Funds: $${state.funds}`;
+          ui.endingScreen.classList.remove('hidden');
+        }
+
+        // =====================================================================
+        // 15. MOVEMENT (SUITE + CORRIDOR WALKING), RAYCASTING & HUD
+        // =====================================================================
+        const raycaster = new THREE.Raycaster();
+        const centerVec = new THREE.Vector2(0, 0);
+
+        function canMoveTo(nx, nz) {
+          // Inside Room 404 Suite: x in [-8.55, 8.55], z in [-8.55, 8.55]
+          const inSuite = nx >= -8.55 && nx <= 8.55 && nz >= -8.55 && nz <= 8.55;
+          // In Doorway Threshold between Suite & Corridor: x in [-1.05, 1.05], z in [8.4, 9.4] (Requires entry doors open)
+          const inDoorway = state.hinges.entryLeft.open && nx >= -1.05 && nx <= 1.05 && nz >= 8.4 && nz <= 9.4;
+          // Inside 4th-Floor Corridor: x in [-11.1, 11.1], z in [9.4, 13.3]
+          const inCorridor = nx >= -11.1 && nx <= 11.1 && nz >= 9.4 && nz <= 13.3;
+
+          if (!inSuite && !inDoorway && !inCorridor) return false;
+          return !colliders.some(c => nx > c.minX && nx < c.maxX && nz > c.minZ && nz < c.maxZ);
+        }
+
+        function updateMovementAndRaycast(dt) {
+          if (state.phase !== 'DAY' && state.phase !== 'NIGHT') return;
+          if (state.isHiding || !ui.deskModal.classList.contains('hidden') || !ui.knockModal.classList.contains('hidden') || !ui.shopModal.classList.contains('hidden')) return;
+
+          const euler = new THREE.Euler(state.pitch, state.yaw, 0, 'YXZ');
+          camera.quaternion.setFromEuler(euler);
+
+          const speed = 4.6;
+          let moveForward = 0;
+          let moveRight = 0;
+          if (state.keys['KeyW'] || state.keys['ArrowUp']) moveForward += 1;
+          if (state.keys['KeyS'] || state.keys['ArrowDown']) moveForward -= 1;
+          if (state.keys['KeyD'] || state.keys['ArrowRight']) moveRight += 1;
+          if (state.keys['KeyA'] || state.keys['ArrowLeft']) moveRight -= 1;
+
+          if (moveForward !== 0 || moveRight !== 0) {
+            const forward = new THREE.Vector3(-Math.sin(state.yaw), 0, -Math.cos(state.yaw));
+            const right = new THREE.Vector3(Math.cos(state.yaw), 0, -Math.sin(state.yaw));
+            const vel = new THREE.Vector3()
+              .addScaledVector(forward, moveForward)
+              .addScaledVector(right, moveRight)
+              .normalize()
+              .multiplyScalar(speed * dt);
+
+            const nextX = camera.position.x + vel.x;
+            const nextZ = camera.position.z + vel.z;
+
+            if (canMoveTo(nextX, camera.position.z)) camera.position.x = nextX;
+            if (canMoveTo(camera.position.x, nextZ)) camera.position.z = nextZ;
+
+            state.footstepTimer += dt;
+            camera.position.y = 1.72 + Math.sin(state.footstepTimer * 11) * 0.035;
+            if (state.footstepTimer > 0.45) {
+              state.footstepTimer = 0;
+              sfx.playFootstep();
+            }
+          } else {
+            camera.position.y += (1.72 - camera.position.y) * 8 * dt;
+          }
+
+          raycaster.setFromCamera(centerVec, camera);
+          const visibleTargets = interactables.filter(obj => {
+            let p = obj;
+            while (p) {
+              if (!p.visible) return false;
+              p = p.parent;
+            }
+            return true;
+          });
+          const hits = raycaster.intersectObjects(visibleTargets, false);
+          if (hits.length > 0 && hits[0].distance < 3.8) {
+            currentTarget = hits[0].object.userData.interactId;
+            ui.interactPrompt.textContent = hits[0].object.userData.labelFn();
+            ui.interactPrompt.classList.remove('hidden');
+            ui.crosshair.classList.add('interactable');
+          } else {
+            currentTarget = null;
+            ui.interactPrompt.classList.add('hidden');
+            ui.crosshair.classList.remove('interactable');
+          }
+        }
+
+        function updateHUD() {
+          if (state.phase === 'DAY') {
+            ui.clock.textContent = `AP: ${state.ap} / ${state.maxAp}`;
+          }
+          ui.survived.textContent = state.nightsSurvived;
+          ui.funds.textContent = state.funds;
+
+          ui.batteryBar.style.width = `${Math.round(state.battery)}%`;
+          ui.batteryText.textContent = `${Math.round(state.battery)}%`;
+          ui.batteryBar.className = `h-full transition-all duration-150 ${state.battery < 25 ? 'bg-red-500' : 'bg-amber-400'}`;
+
+          ui.sanityBar.style.width = `${Math.round(state.sanity)}%`;
+          ui.sanityText.textContent = `${Math.round(state.sanity)}%`;
+          ui.sanityBar.className = `h-full transition-all duration-150 ${state.sanity < 30 ? 'bg-red-500' : 'bg-sky-400'}`;
+
+          ui.artifactCount.textContent = state.placedArtifacts.length;
+
+          if (state.sanity < 35) {
+            ui.vignette.classList.add('vignette-panic');
+          } else {
+            ui.vignette.classList.remove('vignette-panic');
+          }
+        }
+
+        // =====================================================================
+        // 16. INPUT LISTENERS
+        // =====================================================================
+        function requestPointerLockSafe() {
+          try {
+            if (document.pointerLockElement !== renderer.domElement && renderer.domElement.requestPointerLock) {
+              renderer.domElement.requestPointerLock();
+            }
+          } catch (e) {}
+        }
+
+        function exitPointerLockSafe() {
+          try {
+            if (document.pointerLockElement && document.exitPointerLock) {
+              document.exitPointerLock();
+            }
+          } catch (e) {}
+        }
+
+        window.addEventListener('keydown', (e) => {
+          state.keys[e.code] = true;
+
+          if (e.code === 'KeyE') {
+            if (!ui.deskModal.classList.contains('hidden')) closeDeskModal();
+            else if (!ui.knockModal.classList.contains('hidden')) {
+              ui.knockModal.classList.add('hidden');
+              requestPointerLockSafe();
+            } else if (!ui.shopModal.classList.contains('hidden')) closeShopModal();
+            else if (currentTarget) interactWith(currentTarget);
+          } else if (e.code === 'KeyJ') {
+            if (state.phase === 'DAY' || state.phase === 'NIGHT') {
+              if (ui.deskModal.classList.contains('hidden')) openDeskModal();
+              else closeDeskModal();
+            }
+          } else if (e.code === 'KeyF') {
+            if (state.battery > 0 && !state.isHiding) {
+              state.flashlightOn = !state.flashlightOn;
+              sfx.playClick(680);
+            }
+          } else if (e.code === 'Space' || e.code === 'ShiftLeft') {
+            if (state.isHiding) state.holdingBreath = true;
+          } else if (e.code === 'Escape') {
+            if (!ui.deskModal.classList.contains('hidden')) closeDeskModal();
+            if (!ui.knockModal.classList.contains('hidden')) ui.knockModal.classList.add('hidden');
+            if (!ui.shopModal.classList.contains('hidden')) closeShopModal();
+          }
+        });
+
+        window.addEventListener('keyup', (e) => {
+          state.keys[e.code] = false;
+          if (e.code === 'Space' || e.code === 'ShiftLeft') state.holdingBreath = false;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (state.phase !== 'DAY' && state.phase !== 'NIGHT') return;
+          if (state.isHiding || !ui.deskModal.classList.contains('hidden') || !ui.knockModal.classList.contains('hidden') || !ui.shopModal.classList.contains('hidden')) return;
+
+          if (document.pointerLockElement === renderer.domElement) {
+            state.yaw -= e.movementX * 0.0022;
+            state.pitch = Math.max(-1.25, Math.min(1.25, state.pitch - e.movementY * 0.0022));
+          } else if (state.isDraggingLook) {
+            const dx = e.clientX - state.prevMouseX;
+            const dy = e.clientY - state.prevMouseY;
+            state.prevMouseX = e.clientX;
+            state.prevMouseY = e.clientY;
+            state.yaw -= dx * 0.004;
+            state.pitch = Math.max(-1.25, Math.min(1.25, state.pitch - dy * 0.004));
+          }
+        });
+
+        renderer.domElement.addEventListener('mousedown', (e) => {
+          if (state.phase !== 'DAY' && state.phase !== 'NIGHT') return;
+          state.isDraggingLook = true;
+          state.prevMouseX = e.clientX;
+          state.prevMouseY = e.clientY;
+
+          if (document.pointerLockElement !== renderer.domElement) requestPointerLockSafe();
+
+          if (currentTarget) {
+            interactWith(currentTarget);
+          } else if (state.phase === 'NIGHT' && state.battery > 0) {
+            state.flashlightOn = true;
+            state.flashlightFlare = true;
+          }
+        });
+
+        window.addEventListener('mouseup', () => {
+          state.isDraggingLook = false;
+          state.flashlightFlare = false;
+        });
+
+        renderer.domElement.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            state.isDraggingLook = true;
+            state.prevMouseX = e.touches[0].clientX;
+            state.prevMouseY = e.touches[0].clientY;
+            if (currentTarget) interactWith(currentTarget);
+          }
+        }, { passive: true });
+
+        renderer.domElement.addEventListener('touchmove', (e) => {
+          if (state.isDraggingLook && e.touches.length === 1) {
+            const dx = e.touches[0].clientX - state.prevMouseX;
+            const dy = e.touches[0].clientY - state.prevMouseY;
+            state.prevMouseX = e.touches[0].clientX;
+            state.prevMouseY = e.touches[0].clientY;
+            state.yaw -= dx * 0.005;
+            state.pitch = Math.max(-1.25, Math.min(1.25, state.pitch - dy * 0.005));
+          }
+        }, { passive: true });
+
+        renderer.domElement.addEventListener('touchend', () => { state.isDraggingLook = false; });
+
+        document.getElementById('btn-start').addEventListener('click', startGame);
+        document.getElementById('btn-restart').addEventListener('click', startGame);
+        document.getElementById('btn-end-day').addEventListener('click', enterNight);
+        document.getElementById('btn-open-board').addEventListener('click', openDeskModal);
+        document.getElementById('btn-close-desk').addEventListener('click', closeDeskModal);
+        document.getElementById('btn-open-shop').addEventListener('click', openShopModal);
+        document.getElementById('btn-close-shop').addEventListener('click', closeShopModal);
+
+        document.getElementById('btn-close-knock').addEventListener('click', () => {
+          ui.knockModal.classList.add('hidden');
+          requestPointerLockSafe();
+        });
+        document.getElementById('btn-step-back-door').addEventListener('click', () => {
+          ui.knockModal.classList.add('hidden');
+          requestPointerLockSafe();
+        });
+
+        document.getElementById('btn-activate-anchor').addEventListener('click', () => {
+          sfx.playStatic(1.1);
+          triggerEnding('TRUE');
+        });
+
+        document.getElementById('btn-quick-flashlight').addEventListener('click', () => {
+          if (state.battery > 0 && !state.isHiding) {
+            state.flashlightOn = !state.flashlightOn;
+            sfx.playClick(680);
+          }
+        });
+
+        document.getElementById('btn-quick-interact').addEventListener('click', () => {
+          if (currentTarget) interactWith(currentTarget);
+        });
+
+        const btnHoldBreath = document.getElementById('btn-hold-breath');
+        btnHoldBreath.addEventListener('pointerdown', () => { state.holdingBreath = true; });
+        btnHoldBreath.addEventListener('pointerup', () => { state.holdingBreath = false; });
+        btnHoldBreath.addEventListener('pointerleave', () => { state.holdingBreath = false; });
+
+        document.getElementById('btn-leave-bed').addEventListener('click', () => {
+          state.isHiding = false;
+          state.holdingBreath = false;
+          ui.hidingOverlay.classList.add('hidden');
+          requestPointerLockSafe();
+        });
+
+        function toggleAudioUI() {
+          const muted = sfx.toggleMute();
+          document.getElementById('btn-title-audio').textContent = muted ? '🔇 Audio: Off' : '🔊 Audio: On';
+          document.getElementById('btn-hud-mute').textContent = muted ? '🔇' : '🔊';
+        }
+        document.getElementById('btn-title-audio').addEventListener('click', toggleAudioUI);
+        document.getElementById('btn-hud-mute').addEventListener('click', toggleAudioUI);
+
+        window.addEventListener('resize', () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // =====================================================================
+        // 17. MAIN ANIMATION LOOP
+        // =====================================================================
+        let prevTime = 0;
+
+        function animate(time) {
+          requestAnimationFrame(animate);
+          const dt = Math.min(0.1, (time - prevTime) / 1000 || 0.016);
+          prevTime = time;
+
+          dustParticles.rotation.y += dt * 0.025;
+          emberLight.intensity = 0.9 + Math.sin(time * 0.008) * 0.25;
+          pendulumPivot.rotation.z = Math.sin(time * 0.0032) * 0.22;
+          globeSphere.rotation.y += dt * 0.25;
+
+          if (state.mysterySolved) {
+            anchorRing.rotation.z += dt * 1.6;
+          }
+
+          updateHinges(dt);
+          updateMovementAndRaycast(dt);
+
+          if (state.phase === 'NIGHT') {
+            updateNight(dt);
+          }
+
+          renderer.render(scene, camera);
+        }
+
+        requestAnimationFrame(animate);
+      } catch (err) {
+        const statusEl = document.getElementById('engine-status');
+        if (statusEl) {
+          statusEl.textContent = '3D Initialization Notice: ' + (err && err.message ? err.message : 'Fallback active');
+        }
+      }
+    }
+  </script>
+</body>
+</html>
